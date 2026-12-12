@@ -14,7 +14,7 @@ from pathfinder.settings import llm_config
 
 ENABLED = bool(llm_config.langfuse_public_key and llm_config.langfuse_secret_key)
 
-__all__ = ["ENABLED", "setup_langfuse", "observe", "flush"]
+__all__ = ["ENABLED", "setup_langfuse", "observe", "flush", "auth_check"]
 
 
 if ENABLED:
@@ -25,17 +25,23 @@ if ENABLED:
         return _lf_observe(*args, **kwargs)
 
     def setup_langfuse() -> "Langfuse | None":
-        """Langfuse 클라이언트를 초기화하고 LiteLLM 호출도 트레이싱하도록 콜백을 건다."""
-        import litellm
+        """Langfuse 클라이언트를 초기화한다.
 
-        client = Langfuse(
+        LiteLLM 의 langfuse_otel 콜백은 litellm[proxy] 가 있어야 동작해서 쓰지 않는다.
+        LLM 호출 기록은 M2에서 _call_llm 에 @observe(as_type="generation") 를 붙여 남긴다.
+        """
+        return Langfuse(
             public_key=llm_config.langfuse_public_key,
             secret_key=llm_config.langfuse_secret_key,
             host=llm_config.langfuse_host,
         )
-        if "langfuse_otel" not in (litellm.callbacks or []):
-            litellm.callbacks = [*(litellm.callbacks or []), "langfuse_otel"]
-        return client
+
+    def auth_check() -> bool:
+        """키·호스트가 맞는지 서버에 확인한다."""
+        try:
+            return bool(get_client().auth_check())
+        except Exception:  # noqa: BLE001
+            return False
 
     def flush() -> None:
         get_client().flush()
@@ -51,6 +57,9 @@ else:
 
     def setup_langfuse() -> None:
         return None
+
+    def auth_check() -> bool:
+        return False
 
     def flush() -> None:
         return None

@@ -6,7 +6,7 @@
 import asyncio
 
 from pathfinder.llm.model_selector import ModelSelector, TaskType
-from pathfinder.llm.observability import ENABLED, flush, observe, setup_langfuse
+from pathfinder.llm.observability import ENABLED, auth_check, flush, observe, setup_langfuse
 from pathfinder.llm.router import get_router
 from pathfinder.settings import llm_config
 
@@ -28,4 +28,9 @@ if __name__ == "__main__":
     setup_langfuse()
     asyncio.run(main())
     flush()
-    print("langfuse trace:", "sent" if ENABLED else "disabled (LANGFUSE_PUBLIC_KEY 없음)")
+    if not ENABLED:
+        print("langfuse: 꺼짐 (LANGFUSE_PUBLIC_KEY 없음)")
+    elif auth_check():
+        print("langfuse: 인증 확인, 트레이스 전송 (이름 pf-smoke)")
+    else:
+        print("langfuse: 인증 실패 (키·호스트 확인 필요), 트레이스가 기록되지 않았을 수 있음")
