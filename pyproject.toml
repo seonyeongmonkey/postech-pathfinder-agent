@@ -19,6 +19,7 @@ dependencies = [
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 docs = ["pdfplumber", "pyhwp"]
+web = ["ddgs"]          # 학회 웹 검색 (API 키 필요 없음)
 app = ["fastapi", "uvicorn", "streamlit", "httpx"]
 
 [tool.setuptools.packages.find]

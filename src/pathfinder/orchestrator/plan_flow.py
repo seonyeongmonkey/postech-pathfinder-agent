@@ -107,6 +107,8 @@ class PlanOrchestrator(BaseAgent[PlanFlowState]):
         s = self.state
         r = await self.review_fn(s.plan, s.calc, s.model)
         s.review, s.tool_trace = r.review, list(r.tool_trace)
+        s.calc = r.calc                       # 웹 검색으로 기록된 학회 정보 반영
+        s.flags = plan_flags(s.plan, s.calc)
         for k in ("llm_calls", "prompt_tokens", "completion_tokens", "cost_usd"):
             s.usage[k] = s.usage.get(k, 0) + (r.usage.get(k, 0) or 0)
         if s.calc.unsupported_rows:

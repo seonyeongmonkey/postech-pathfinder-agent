@@ -59,10 +59,23 @@ def line_mismatches(ts: TestSet, claims: list[Claim], rows: list[ClaimRow]) -> l
     return out
 
 
+def _load(set_name: str) -> TestSet:
+    """freetext는 테스트셋에서 만든 자유 서술 세트(eval/freetext_set.py)."""
+    if set_name == "freetext":
+        from eval.freetext_set import build_freetext_set
+
+        return build_freetext_set()
+    return load_testset()
+
+
+def _subset(ts: TestSet, set_name: str) -> list[Claim]:
+    return ts.claims if set_name == "freetext" else ts.subset(set_name)
+
+
 def run_rules(set_name: str, strict: bool) -> tuple[list[ClaimRow], list[dict]]:
-    ts = load_testset()
+    ts = _load(set_name)
     rules = load_rules(strict=strict)
-    claims = ts.subset(set_name)
+    claims = _subset(ts, set_name)
     rows = [_row(ts, c, rules_decide(c, compute_line_calcs(c, ts.fx, rules), rules)) for c in claims]
     return rows, line_mismatches(ts, claims, rows)
 
@@ -72,8 +85,8 @@ async def run_agent(set_name: str, model: str | None, concurrency: int, limit: i
     from pathfinder.llm.observability import flush, setup_langfuse
 
     setup_langfuse()
-    ts = load_testset()
-    claims = ts.subset(set_name)[: limit or None]
+    ts = _load(set_name)
+    claims = _subset(ts, set_name)[: limit or None]
     sem = asyncio.Semaphore(concurrency)
 
     async def one(claim: Claim) -> tuple[Decision, dict[str, Any]]:
@@ -109,8 +122,8 @@ async def run_agent_verified(
     from pathfinder.llm.observability import flush, setup_langfuse
 
     setup_langfuse()
-    ts = load_testset()
-    claims = ts.subset(set_name)[: limit or None]
+    ts = _load(set_name)
+    claims = _subset(ts, set_name)[: limit or None]
     verifier = ClaimVerifier(threshold=threshold, fail_on_code_issue=fail_on_code_issue)
     sem = asyncio.Semaphore(concurrency)
 
@@ -287,7 +300,7 @@ def render_md(
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--mode", default="rules", choices=["rules", "llm", "agent", "agent+verifier"])
-    ap.add_argument("--set", default="all", choices=["all", "basic", "hard"])
+    ap.add_argument("--set", default="all", choices=["all", "basic", "hard", "freetext"])
     ap.add_argument("--strict", action="store_true")
     ap.add_argument("--model", default=None)
     ap.add_argument("--concurrency", type=int, default=8)

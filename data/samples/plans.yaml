@@ -110,3 +110,47 @@
     - {item: 숙박비, detail: 호텔 4박, amount_krw: 900000}
     - {item: 여행자보험료, detail: 여행자보험, amount_krw: 30000}
     - {item: 참가등록비, detail: 학회 등록비, amount_krw: 450000}
+
+# 실제 학회 (웹 검색 데모). 학생은 가상. 학회 기간은 2026-12-13 웹 검색 결과 기준.
+- plan_id: PL-301
+  claim_id: null
+  student_name: 한지우 (가상)
+  department: 산업경영공학과
+  year: 3
+  activity_type: 학회
+  title: IISE Annual Conference & Expo 2027 포스터 발표
+  conference_name: IISE Annual Conference & Expo 2027
+  country: 미국
+  city: 루이빌
+  event_start: 2027-05-22
+  event_end: 2027-05-25
+  depart: 2027-05-21
+  return: 2027-05-26
+  purpose: 학부 연구(창고 피킹 경로 최적화) 포스터 발표
+  budget:
+    - {item: 항공료, detail: 인천-루이빌 왕복 항공권 (경유), amount_krw: 1800000}
+    - {item: 숙박비, detail: 학회장 호텔 5박, amount_krw: 950000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 25000}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 200000}
+
+# 실제 학회인데 계획서에 날짜를 잘못 적은 경우
+- plan_id: PL-302
+  claim_id: null
+  student_name: 오세린 (가상)
+  department: 산업경영공학과
+  year: 4
+  activity_type: 학회
+  title: 2027 INFORMS Annual Meeting 참가
+  conference_name: 2027 INFORMS Annual Meeting
+  country: 미국
+  city: 시애틀
+  event_start: 2027-10-17
+  event_end: 2027-10-20
+  depart: 2027-10-16
+  return: 2027-10-21
+  purpose: 운영과학 분야 최신 연구 동향 파악, 대학원 진학 준비
+  budget:
+    - {item: 항공료, detail: 인천-시애틀 왕복 항공권, amount_krw: 1400000}
+    - {item: 숙박비, detail: 호텔 5박, amount_krw: 1100000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 25000}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 300000}

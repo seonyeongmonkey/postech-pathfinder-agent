@@ -137,8 +137,9 @@ def staff_final_report(claim: Claim, calcs: dict[int, LineCalc], d: Decision) ->
 # ── 계획서 단계 ──────────────────────────────────────────────
 def plan_staff_brief(plan: Plan, calc: PlanCalc, review: PlanReview | None, flags: list[str]) -> str:
     c = calc.conference
-    conf = (f"{c.name} | 분야 {c.field} | {c.country} {c.city} {c.start}~{c.end} | 출처 {c.source}"
-            if c.found else "학회 목록에서 찾지 못함")
+    where = " ".join(x for x in (c.country, c.city) if x)
+    conf = (f"{c.name} | 분야 {c.field or '-'} | {where} {c.start}~{c.end} | 출처 {c.source}"
+            if c.found else f"확인하지 못함{f' ({c.source})' if c.source else ''}")
     out = [f"계획서 {plan.plan_id} | {plan.student_name}, {plan.department} {plan.year or '-'}학년",
            f"요약: {review.summary}" if review else "",
            f"학회 조회: {conf}",

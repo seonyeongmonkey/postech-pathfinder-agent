@@ -177,7 +177,7 @@ def test_plan_flow(tmp_path):
     assert store.outbox("PL-201") == []                   # 보류·반려는 에이전트 메일 없음
 
     p, _ = asyncio.run(go("PL-202", {"action": "reject"}))
-    assert any("찾지 못했습니다" in f for f in p["flags"]) and any("한도" in f for f in p["flags"])
+    assert any("확인하지 못했습니다" in f for f in p["flags"]) and any("한도" in f for f in p["flags"])
     assert len(store.plan_reviews()) == 3
     store.close()
 

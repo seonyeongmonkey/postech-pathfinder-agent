@@ -83,12 +83,16 @@ def plan_flags(plan: Plan, calc: PlanCalc, rules: Rules | None = None) -> list[s
     rules = rules or load_rules()
     c, out = calc.conference, []
     if not c.found:
-        out.append("학회 목록에서 찾지 못했습니다. 학회 이름과 개최 여부를 직접 확인해 주십시오.")
+        why = f" ({c.source})" if c.source else ""
+        out.append(f"학회 목록과 웹 검색에서 확인하지 못했습니다{why}. 학회 이름과 개최 여부를 직접 확인해 주십시오.")
     else:
+        if c.source and c.source.startswith("웹 검색"):
+            out.append("학회 정보는 웹 검색 결과에서 읽은 값입니다. 원문을 한 번 확인해 주십시오.")
         if not c.dates_match:
             out.append(f"계획서의 학회 기간({plan.event_start}~{plan.event_end})이 조회된 기간({c.start}~{c.end})과 다릅니다.")
         if not c.city_match:
-            out.append(f"계획서의 개최지({plan.country} {plan.city})가 조회된 개최지({c.country} {c.city})와 다릅니다.")
+            where = " ".join(x for x in (c.country, c.city) if x)
+            out.append(f"계획서의 개최지({plan.country} {plan.city})가 조회된 개최지({where})와 다릅니다.")
     if not calc.travel_covers_event:
         out.append("출국~귀국 기간이 학회 기간을 다 포함하지 않습니다.")
     before, after = rules.nights_before, 1  # 숙박 인정: 시작 전날 밤 ~ 마지막 날 밤 → 출국은 시작 전날, 귀국은 종료 다음 날까지

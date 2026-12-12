@@ -14,3 +14,4 @@ class PlanReviewState(BaseAgentState):
     calc: PlanCalc
     review: PlanReview | None = None
     tool_trace: list[str] = Field(default_factory=list)
+    web_results: dict[str, dict] = Field(default_factory=dict)   # W1.. → {title, url, snippet}
