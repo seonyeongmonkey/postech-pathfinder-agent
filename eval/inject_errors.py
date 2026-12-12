@@ -96,6 +96,7 @@ async def main_async(per_type: int, use_llm: bool, threshold: float, seed: int) 
             "hard_fail": v_bad.hard_fail, "n_code_issues": len(v_bad.code_issues),
             "caught_prd": (not v_bad.hard_fail and v_bad.score >= threshold) is False,
             "caught_strict": v_bad.hard_fail or v_bad.score < threshold or bool(v_bad.code_issues),
+            "staff_flagged": bool(v_bad.category_flags),  # 재판정 없이 담당자에게 '분류 확인 필요' 표시
         }
 
     results = await asyncio.gather(*(one(c) for c in cases))
@@ -127,6 +128,7 @@ async def main_async(per_type: int, use_llm: bool, threshold: float, seed: int) 
             "mean_score": sum(r["score"] for r in rs) / len(rs),
             "over_payment_missed_prd": sum(r["over_payment"] for r in rs if not r["caught_prd"]),
             "over_payment_missed_strict": sum(r["over_payment"] for r in rs if not r["caught_strict"]),
+            "staff_flagged": sum(r.get("staff_flagged", False) for r in rs if not r["caught_strict"]),
         }
     return {
         "per_type": per_type, "use_llm": use_llm, "threshold": threshold, "seed": seed,
@@ -155,6 +157,7 @@ def render(res: dict) -> str:
             f"- 오염 후 승인이 된 건 {s['became_approval']}건 중 PRD 규칙 적발 {s['approval_caught_prd']}건 (하드 실패 {s['hard_fail']}건)",
             f"- 평균 점수 {s['mean_score']:.3f}",
             f"- 놓친 건의 과지급 합: PRD 규칙 {s['over_payment_missed_prd']:,}원, 엄격 규칙 {s['over_payment_missed_strict']:,}원",
+            f"- 엄격 규칙이 통과시켰지만 담당자에게 '분류 확인 필요'로 표시된 건: {s.get('staff_flagged', 0)}건",
             "",
         ]
     c = res["clean"]

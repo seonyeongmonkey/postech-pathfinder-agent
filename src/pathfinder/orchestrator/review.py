@@ -85,6 +85,7 @@ def review_payload(claim: Claim, calcs: dict[int, LineCalc], draft: Decision, ve
         ],
         "claim_level_defects": draft.claim_level_defects,
         "verifications": [{k: v[k] for k in ("score", "code_score", "hard_fail", "passed")} for v in verifications],
+        "category_flags": (verifications[-1].get("category_flags") or []) if verifications else [],
         "prior_receipts": prior_receipts,
         "resubmission": resubmission or [],
         "staff_report": staff_report,

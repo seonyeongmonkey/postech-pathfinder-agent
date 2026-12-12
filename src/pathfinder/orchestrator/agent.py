@@ -168,7 +168,8 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
             self._add_usage(v.usage)
         s.verifications = [
             {"score": v.score, "code_score": v.code_score, "rubric_norm": v.rubric_norm,
-             "hard_fail": v.hard_fail, "passed": v.passed, "feedback": v.feedback}
+             "hard_fail": v.hard_fail, "passed": v.passed, "feedback": v.feedback,
+             "category_flags": [i.text() for i in v.category_flags]}
             for v in r.verifications
         ]
         for i in range(len(r.verifications)):

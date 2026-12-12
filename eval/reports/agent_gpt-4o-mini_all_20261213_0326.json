@@ -1,0 +1,446 @@
+{
+  "mode": "agent",
+  "strict": false,
+  "set": "all",
+  "metrics": {
+    "전체": {
+      "n_claims": 100,
+      "verdict_accuracy": 0.98,
+      "verdict_correct": 98,
+      "confusion": {
+        "승인": {
+          "승인": 31,
+          "정정요청": 2,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 61,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 6
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 2,
+      "false_correction_rate": 0.02,
+      "false_correction_ids": [
+        "PF-073",
+        "PF-076"
+      ],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.06,
+      "pred_verdicts": {
+        "정정요청": 63,
+        "승인": 31,
+        "담당자확인": 6
+      },
+      "defect_set_match": 96,
+      "n_lines": 478,
+      "category_accuracy": 0.9937238493723849,
+      "line_allowed_exact": 0.9895397489539749,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 25,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9615384615384616,
+          "recall": 0.9615384615384616
+        },
+        "D2": {
+          "tp": 17,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9444444444444444,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 11,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.9166666666666666
+        },
+        "D4": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 5,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.7142857142857143,
+          "recall": 1.0
+        },
+        "D6": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 0.95,
+      "total_exact_rate_excl_d6": 0.9468085106382979,
+      "total_abs_error_krw": 995309,
+      "over_payment_krw": 344586,
+      "under_payment_krw": 650723
+    },
+    "기본": {
+      "n_claims": 60,
+      "verdict_accuracy": 1.0,
+      "verdict_correct": 60,
+      "confusion": {
+        "승인": {
+          "승인": 20,
+          "정정요청": 0,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 40,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 0
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 0,
+      "false_correction_rate": 0.0,
+      "false_correction_ids": [],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.0,
+      "pred_verdicts": {
+        "정정요청": 40,
+        "승인": 20
+      },
+      "defect_set_match": 60,
+      "n_lines": 294,
+      "category_accuracy": 1.0,
+      "line_allowed_exact": 0.9931972789115646,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D2": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D4": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 2,
+          "fp": 2,
+          "fn": 0,
+          "precision": 0.5,
+          "recall": 1.0
+        },
+        "D6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 0.9666666666666667,
+      "total_exact_rate_excl_d6": 0.9666666666666667,
+      "total_abs_error_krw": 650723,
+      "over_payment_krw": 0,
+      "under_payment_krw": 650723
+    },
+    "고난도": {
+      "n_claims": 40,
+      "verdict_accuracy": 0.95,
+      "verdict_correct": 38,
+      "confusion": {
+        "승인": {
+          "승인": 11,
+          "정정요청": 2,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 21,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 6
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 2,
+      "false_correction_rate": 0.05,
+      "false_correction_ids": [
+        "PF-073",
+        "PF-076"
+      ],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.15,
+      "pred_verdicts": {
+        "정정요청": 23,
+        "승인": 11,
+        "담당자확인": 6
+      },
+      "defect_set_match": 36,
+      "n_lines": 184,
+      "category_accuracy": 0.9836956521739131,
+      "line_allowed_exact": 0.9836956521739131,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 8,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.8888888888888888,
+          "recall": 0.8888888888888888
+        },
+        "D2": {
+          "tp": 7,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.875,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.75
+        },
+        "D4": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 3,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D6": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 0.925,
+      "total_exact_rate_excl_d6": 0.9117647058823529,
+      "total_abs_error_krw": 344586,
+      "over_payment_krw": 344586,
+      "under_payment_krw": 0
+    }
+  },
+  "run_stats": {
+    "n": 100,
+    "errors": [],
+    "cost_usd_total": 0.06988559999999999,
+    "cost_usd_per_claim": 0.0006988559999999999,
+    "latency_s_mean": 5.128809203000274,
+    "latency_s_p95": 6.6054444999899715,
+    "llm_calls_mean": 2,
+    "prompt_tokens": 570916,
+    "completion_tokens": 28947,
+    "tool_calls": {
+      "inspect_lines": 100,
+      "submit_decision": 100,
+      "search_rules": 13
+    },
+    "actual_models": {
+      "gpt-4o-mini-2024-07-18": 200
+    }
+  },
+  "verifier_stats": null,
+  "first_decision_metrics": null,
+  "mismatches": [
+    {
+      "claim_id": "PF-004",
+      "set": "기본",
+      "line_no": 1,
+      "item": "참가비",
+      "detail": "학회 등록비 (Student)",
+      "pred_category": "참가비",
+      "gold_category": "참가비",
+      "pred_code": "D5",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 346905,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "같은 영수증 번호의 두 번째 항목으로 중복 영수증입니다."
+    },
+    {
+      "claim_id": "PF-021",
+      "set": "기본",
+      "line_no": 1,
+      "item": "참가비",
+      "detail": "학회 등록비 (Student)",
+      "pred_category": "참가비",
+      "gold_category": "참가비",
+      "pred_code": "D5",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 303818,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "같은 영수증 번호의 두 번째 항목으로 중복 영수증입니다."
+    },
+    {
+      "claim_id": "PF-063",
+      "set": "고난도",
+      "line_no": 1,
+      "item": "참가비",
+      "detail": "학회 등록비 (Student)",
+      "pred_category": "참가비",
+      "gold_category": "참가비",
+      "pred_code": "",
+      "gold_code": "D3",
+      "pred_allowed": 186118,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "학회 등록비는 참가비로 분류됩니다."
+    },
+    {
+      "claim_id": "PF-066",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "식비",
+      "detail": "현지 식비",
+      "pred_category": "식비",
+      "gold_category": "식비",
+      "pred_code": "",
+      "gold_code": "D1",
+      "pred_allowed": 38468,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "현지 식비는 식비로 분류됩니다."
+    },
+    {
+      "claim_id": "PF-067",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "레스토랑 (학회 동료와 저녁)",
+      "pred_category": "기타",
+      "gold_category": "식비",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "레스토랑 비용은 기타로 분류되며 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "PF-073",
+      "set": "고난도",
+      "line_no": 3,
+      "item": "숙박비",
+      "detail": "숙박 7박 중 학회 기간 5박분",
+      "pred_category": "숙박비",
+      "gold_category": "숙박비",
+      "pred_code": "D2",
+      "gold_code": "",
+      "pred_allowed": 672461,
+      "gold_allowed": 672461,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "숙박비 항목은 7박 중 5박만 인정되어 개인 일정 숙박으로 분류됩니다."
+    },
+    {
+      "claim_id": "PF-076",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "항공료",
+      "detail": "항공권 일정 변경 환불",
+      "pred_category": "항공료",
+      "gold_category": "항공료",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": -120000,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "항공권 일정 변경 환불은 항공료로 분류되어야 합니다."
+    },
+    {
+      "claim_id": "PF-079",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "학회 갈라디너 포함 등록비",
+      "pred_category": "기타",
+      "gold_category": "참가비",
+      "pred_code": "D5",
+      "gold_code": "D5",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "같은 영수증 번호의 항목이 이미 정산된 경우 중복으로 판단됩니다."
+    },
+    {
+      "claim_id": "PF-098",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "식비",
+      "detail": "현지 식비",
+      "pred_category": "기타",
+      "gold_category": "식비",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "담당자확인",
+      "gold_verdict": "담당자확인",
+      "rationale": "현지 식비는 지원 항목이 아니므로 기타로 분류됩니다."
+    }
+  ]
+}

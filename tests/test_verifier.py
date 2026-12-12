@@ -65,3 +65,19 @@ def test_category_flip_flagged():
     lines[2] = lines[2].model_copy(update={"category": "참가비", "defect_code": "", "clause_ids": []})
     _, _, issues = code_check(c, calcs, compute_allowed(c, calcs, lines))
     assert any(i.line_no == 3 and i.kind == "분류" for i in issues)
+
+
+def test_stricter_category_is_flag_not_issue():
+    """규칙은 칸 이름으로 지원(참가비)이라 보지만 LLM이 내역으로 미지원이라 본 줄: 재판정하지 않고 담당자 표시."""
+    from pathfinder.agents.verifier.evaluator import category_flags
+
+    c, calcs = _claim()
+    good = rules_decide(c, calcs)
+    lines = [j.model_copy() for j in good.lines]
+    lines[0] = lines[0].model_copy(update={"category": "기타", "defect_code": "D1", "clause_ids": ["PF-R1"]})
+    d = compute_allowed(c, calcs, lines)
+    score, hard, issues = code_check(c, calcs, d)
+    assert issues == [] and not hard and score == 1.0
+    assert [(f.line_no, f.kind) for f in category_flags(c, calcs, d)] == [(1, "분류 확인 필요")]
+    v = asyncio.run(ClaimVerifier(use_llm=False).evaluate(c, calcs, d))
+    assert v.passed and len(v.category_flags) == 1

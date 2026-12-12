@@ -2,13 +2,16 @@
 
 score = 0.7 × 코드 검증 + 0.3 × LLM 루브릭((평균−1)/4)
 passed = score ≥ threshold 이고 하드 실패 없음이고 코드 검증 불일치 없음(fail_on_code_issue, 기본값)
-하드 실패: 판정이 '승인'인데 코드 재계산(rules_decide)의 판정 또는 인정 총액과 다름 (점수와 상관없이 실패)
+하드 실패: 판정이 '승인'인데 코드 재계산의 판정·인정 총액과 다르거나, 규칙이 미지원으로 확실히 본 줄을 지원으로 분류 (점수와 상관없이 실패)
 
-코드 검증 항목
-- 분류: LLM 분류와 규칙 분류의 '지원 여부'가 같은가. 규칙 분류가 확실할 때만 본다
-  (내역 키워드로 못 정한 줄은 LLM 판단을 존중하고 루브릭에 맡긴다).
+코드 검증 항목 (2026-12-13 개정: 자유 서술 세트에서 규칙 분류를 기준으로 삼은 검증자가 맞는 판정을
+규칙의 틀린 분류로 끌어당겼다. eval/reports/freetext_summary.md)
+- 분류: 규칙 분류는 칸 이름·키워드 기반이라 기준값(게이지)으로 믿을 수 없다. 그래서 비대칭으로 본다.
+  · LLM이 지원 항목으로, 규칙이 미지원으로 확실히 본 줄 → 불일치(재판정). 잘못된 승인(과지급)을 막는다.
+  · LLM이 미지원으로, 규칙이 지원으로 본 줄 → 재판정하지 않고 '분류 확인 필요'로 담당자에게 표시.
+  규칙이 내역으로 정하지 못한 줄은 보지 않는다(루브릭에 맡긴다).
 - 결함 코드: LLM이 고른 분류를 그대로 두고 규칙으로 결함 코드를 다시 계산해 같은가.
-- 판정: 규칙 재계산 판정과 같은가.
+- 판정: LLM이 고른 분류로 규칙 재계산한 판정·인정 총액과 같은가(분류는 위에서 따로 본다).
 """
 
 from __future__ import annotations
@@ -24,7 +27,7 @@ from pathfinder.agents.verifier.schemas import (
     RubricResult,
     VerificationResult,
 )
-from pathfinder.domain.decision import line_findings, pick_defect, rules_decide
+from pathfinder.domain.decision import _clause_for, compute_allowed, line_findings, pick_defect
 from pathfinder.domain.models import Claim, Decision, LineCalc, LineItem
 from pathfinder.domain.rules import Rules, load_rules
 from pathfinder.llm.model_selector import ModelSelector, TaskType
@@ -59,44 +62,79 @@ def _explain(code: str, line: LineItem, calc: LineCalc, category: str, rules: Ru
     return "결함 조건 없음 (" + ", ".join(parts) + ")"
 
 
+def _reference(claim: Claim, calcs: dict[int, LineCalc], decision: Decision, rules: Rules) -> Decision:
+    """LLM이 고른 분류를 그대로 두고, 결함 코드·인정 금액·판정을 규칙으로 다시 계산한다."""
+    by_no = {l.line_no: l for l in claim.lines}
+    judg = []
+    for j in decision.lines:
+        code = pick_defect(line_findings(by_no[j.line_no], calcs[j.line_no], j.category, rules))
+        judg.append(j.model_copy(update={"defect_code": code,
+                                         "clause_ids": _clause_for(code, calcs[j.line_no], rules) if code else []}))
+    return compute_allowed(claim, calcs, judg, rules)
+
+
+def _category_checks(
+    claim: Claim, calcs: dict[int, LineCalc], decision: Decision, rules: Rules
+) -> tuple[int, list[CodeIssue], list[CodeIssue]]:
+    """(검사 수, 불일치, 담당자 표시). 규칙 분류가 확실한 줄만 본다."""
+    by_no = {l.line_no: l for l in claim.lines}
+    checks, issues, flags = 0, [], []
+    for j in decision.lines:
+        line, calc = by_no[j.line_no], calcs[j.line_no]
+        hint = calc.category_hint or line.item
+        if (calc.category_basis or "").startswith(UNSURE_BASIS):
+            continue
+        llm_ok, rule_ok = j.category in rules.supported_items, hint in rules.supported_items
+        reason = f"규칙 분류 근거: {calc.category_basis} (내역 '{line.detail}')"
+        if llm_ok and not rule_ok:
+            checks += 1
+            issues.append(CodeIssue(line_no=j.line_no, kind="분류", submitted=j.category, expected=hint, reason=reason))
+        elif rule_ok and not llm_ok:
+            flags.append(CodeIssue(line_no=j.line_no, kind="분류 확인 필요", submitted=j.category, expected=hint,
+                                   reason=reason + ". 판정은 내역 기준 분류를 따랐습니다."))
+        else:
+            checks += 1
+    return checks, issues, flags
+
+
 def code_check(
     claim: Claim, calcs: dict[int, LineCalc], decision: Decision, rules: Rules | None = None
 ) -> tuple[float, bool, list[CodeIssue]]:
     """(code_score, hard_fail, issues). LLM 없이 결정적으로 계산한다."""
     rules = rules or load_rules()
-    ref = rules_decide(claim, calcs, rules)
+    ref = _reference(claim, calcs, decision, rules)
     by_no = {l.line_no: l for l in claim.lines}
-    checks = ok = 0
-    issues: list[CodeIssue] = []
+    checks, issues, _ = _category_checks(claim, calcs, decision, rules)
+    ok = checks - len(issues)
     for j in decision.lines:
         line, calc = by_no[j.line_no], calcs[j.line_no]
-        hint = calc.category_hint or line.item
-        if not (calc.category_basis or "").startswith(UNSURE_BASIS):
-            checks += 1
-            if (j.category in rules.supported_items) == (hint in rules.supported_items):
-                ok += 1
-            else:
-                issues.append(CodeIssue(
-                    line_no=j.line_no, kind="분류", submitted=j.category, expected=hint,
-                    reason=f"규칙 분류 근거: {calc.category_basis} (내역 '{line.detail}')",
-                ))
         checks += 1
         expected = pick_defect(line_findings(line, calc, j.category, rules))
         if j.defect_code == expected:
             ok += 1
         else:
+            reason = _explain(expected, line, calc, j.category, rules)
+            if j.defect_code == "D1" and j.category in rules.supported_items:
+                # 분류와 D1이 서로 맞지 않음: 어느 쪽이 틀렸는지는 코드가 모른다. 내역을 다시 읽게 한다.
+                reason = (f"분류 '{j.category}'(지원 항목)와 D1(미지원)이 서로 맞지 않습니다. 내역 '{line.detail}'을 다시 읽고, "
+                          "미지원이면 분류를 미지원 항목(식비·현지교통비·비자수수료·기타)으로 바꾸고, 지원 항목이 맞으면 D1을 지우십시오")
             issues.append(CodeIssue(
-                line_no=j.line_no, kind="결함 코드", submitted=j.defect_code, expected=expected,
-                reason=_explain(expected, line, calc, j.category, rules),
+                line_no=j.line_no, kind="결함 코드", submitted=j.defect_code, expected=expected, reason=reason,
             ))
     checks += 1
     if decision.verdict == ref.verdict:
         ok += 1
     else:
         issues.append(CodeIssue(line_no=None, kind="판정", submitted=decision.verdict, expected=ref.verdict,
-                                reason="규칙 재계산 판정과 다름"))
-    hard_fail = decision.verdict == "승인" and (ref.verdict != "승인" or decision.total != ref.total)
+                                reason="제출한 분류로 규칙 재계산한 판정과 다름"))
+    lenient = any(i.kind == "분류" for i in issues)
+    hard_fail = decision.verdict == "승인" and (ref.verdict != "승인" or decision.total != ref.total or lenient)
     return (ok / checks if checks else 1.0), hard_fail, issues
+
+
+def category_flags(claim: Claim, calcs: dict[int, LineCalc], decision: Decision, rules: Rules | None = None) -> list[CodeIssue]:
+    """재판정은 하지 않고 담당자에게 보일 분류 확인 표시."""
+    return _category_checks(claim, calcs, decision, rules or load_rules())[2]
 
 
 class ClaimVerifier:
@@ -164,6 +202,7 @@ class ClaimVerifier:
             hard_fail=hard_fail, passed=passed,
             feedback=build_feedback(issues, rubric_feedback, hard_fail),
             code_issues=issues, rubric_feedback=rubric_feedback, usage=usage,
+            category_flags=category_flags(claim, calcs, decision),
         )
 
 

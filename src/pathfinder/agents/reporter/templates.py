@@ -106,6 +106,8 @@ def staff_summary(claim: Claim, d: Decision, verifications: list[dict] | None = 
         v = verifications[-1]
         out.append(f"검증: {len(verifications)}회, 마지막 점수 {v['score']:.3f} (코드 {v['code_score']:.3f}), "
                    f"{'통과' if v['passed'] else '실패'}")
+        for f in v.get("category_flags") or []:
+            out.append(f"  분류 확인 필요: {f}")
     return "\n".join(x for x in out if x)
 
 

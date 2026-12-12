@@ -146,6 +146,7 @@ async def run_agent_verified(
                 verif = [
                     {"score": v.score, "code_score": v.code_score, "rubric_norm": v.rubric_norm,
                      "hard_fail": v.hard_fail, "passed": v.passed, "n_code_issues": len(v.code_issues),
+                     "category_flags": [i.text() for i in v.category_flags],
                      "feedback": v.feedback}
                     for v in r.verifications
                 ]
@@ -194,6 +195,9 @@ def verifier_stats(runs: list[dict], rows: list[ClaimRow], first_rows: list[Clai
         "first_wrong_with_code_issue": [
             r["claim_id"] for r in runs
             if r["claim_id"] in flagged_wrong + missed_wrong and r["verifications"][0]["n_code_issues"] > 0
+        ],
+        "category_flagged": [
+            r["claim_id"] for r in runs if r["verifications"] and r["verifications"][-1].get("category_flags")
         ],
     }
 
@@ -249,6 +253,7 @@ def render_md(
             f"- 첫 판정이 틀렸는데 검증 통과: {vstats['first_wrong_passed'] or '없음'} "
             f"(이 중 코드 검증 불일치가 있던 건: {vstats['first_wrong_with_code_issue'] or '없음'})",
             f"- 재판정으로 고쳐진 건: {vstats['fixed_by_rejudge'] or '없음'}, 재판정으로 나빠진 건: {vstats['broken_by_rejudge'] or '없음'}",
+            f"- 분류 확인 필요 표시(재판정 없이 담당자에게): {len(vstats.get('category_flagged', []))}건 {vstats.get('category_flagged') or ''}",
             "",
         ]
     if stats:

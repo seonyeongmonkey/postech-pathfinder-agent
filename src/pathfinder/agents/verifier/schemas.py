@@ -50,3 +50,5 @@ class VerificationResult(BaseModel):
     code_issues: list[CodeIssue] = Field(default_factory=list)
     rubric_feedback: list[str] = Field(default_factory=list)
     usage: dict = Field(default_factory=dict)
+    category_flags: list[CodeIssue] = Field(default_factory=list)  # 재판정 없이 담당자에게 보일 '분류 확인 필요'
+
