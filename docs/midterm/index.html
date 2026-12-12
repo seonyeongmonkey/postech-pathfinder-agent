@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pathfinder 정산 에이전트 중간 점검</title>
-<meta name="claude:search" content="품질경영 텀프로젝트의 중간 점검 진행 보고 페이지입니다. 바우처 출장비 정산 담당자를 돕는 AI 에이전트를 품질비용 관점에서 설명하고, 100건 테스트셋 평가, 검증자 오류 주입 실험, 결함 파레토, 계획서부터 완료 메일까지의 데모, 진행 상황을 짧은 문장과 막대그래프로 보여 줍니다. 중간 발표 자료, 진행 보고서에 해당합니다.">
+<meta name="claude:search" content="품질경영 텀프로젝트의 중간 점검 진행 보고 페이지입니다. 바우처 출장비 정산 담당자를 돕는 AI 에이전트의 구조(코드, LLM, 사람의 역할), 품질 정의와 품질비용, 100건 테스트셋과 자유 서술 평가 세트 결과, 검증자 개선 과정, 결함 파레토, 데모와 진행 상황을 짧은 문장과 막대그래프로 보여 줍니다. 중간 발표 자료, 진행 보고서에 해당합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5ea8f0);--blue-t:light-dark(#e8f0f8,#14263a);--red-t:light-dark(#fcebec,#3a1519);--panel:light-dark(#f5f6f8,#161a21);--grey:light-dark(#a3abb8,#5d6676)}
+:root{color-scheme:light dark;--teal:light-dark(#0f6e66,#4cc7bb);--teal-t:light-dark(#e3f3f1,#12302d);--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5ea8f0);--blue-t:light-dark(#e8f0f8,#14263a);--red-t:light-dark(#fcebec,#3a1519);--panel:light-dark(#f5f6f8,#161a21);--grey:light-dark(#a3abb8,#5d6676)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
@@ -116,6 +116,27 @@ ol.q{margin:0;padding-left:1.3em;display:grid;gap:14px}
 ol.q li{max-width:64ch}
 pre{background:var(--panel);padding:14px 16px;border-radius:8px;font-size:14px;margin:12px 0 0;overflow-x:auto}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:960px){.stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.stages{grid-template-columns:minmax(0,1fr)}}
+.stg{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.stg h3{margin-bottom:2px}
+.stg .who{font-size:13px;color:var(--mute);margin-bottom:10px}
+.stg p{font-size:15px;margin:0 0 7px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.tag.c{background:var(--blue-t);color:var(--blue)}.tag.l{background:var(--teal-t);color:var(--teal)}.tag.h{background:var(--red-t);color:var(--red)}
+.loop{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:22px;font-size:15px}
+.loop span{padding:6px 12px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.loop i{font-style:normal;color:var(--mute)}
+.qd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:900px){.qd{grid-template-columns:minmax(0,1fr)}}
+.qd .card ul{margin:8px 0 0;padding-left:1.1em;font-size:15px}
+.qd .card li{margin-bottom:4px}
+.src{display:grid;gap:10px;margin-top:14px}
+.src div{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.src b{font-weight:700}
+@media(max-width:600px){.src div{grid-template-columns:minmax(0,1fr);gap:2px}}
+.ex{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--red);border-radius:6px;padding:14px 16px;font-size:15px;margin-top:16px;max-width:64ch}
 </style>
 </head>
 <body>
@@ -125,11 +146,11 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
     <div>
       <div class="kicker">품질경영 텀프로젝트 중간 점검 · 2026년 12월 13일 기준</div>
       <h1>정산 검토의 잘못된 판정을 줄이는 담당자 보조 에이전트</h1>
-      <p class="lead">계산은 코드가, 분류와 안내 문장은 LLM이, 결정은 담당자가 맡습니다. 합성 정산 100건으로 평가했습니다.</p>
+      <p class="lead">계산은 코드가, 내역 읽기와 안내 문장은 LLM이, 결정은 담당자가 맡습니다. 합성 정산 100건과 규칙이 못 읽는 자유 서술 25건으로 평가했습니다.</p>
       <div class="figs">
         <div class="fig"><b class="num">99%</b><span>판정 정확도<br>(100건, 검증자 포함)</span></div>
-        <div class="fig hot"><b class="num">0건</b><span>잘못된 승인과<br>잘못된 정정요청</span></div>
-        <div class="fig"><b class="num">96/96</b><span>일부러 오염시킨 판정을<br>검증자가 잡은 수</span></div>
+        <div class="fig hot"><b class="num">0건</b><span>잘못된 승인<br>(100건)</span></div>
+        <div class="fig hot"><b class="num">11→2건</b><span>규칙이 못 읽는 내역에서<br>잘못된 승인 (검증자 개선)</span></div>
         <div class="fig"><b class="num">8초</b><span>건당 처리 시간, $0.001<br>(사람 검토는 약 30분)</span></div>
       </div>
     </div>
@@ -148,10 +169,56 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </header>
 
 <nav aria-label="섹션"><div class="scroll">
-  <a href="#why">품질 관점</a><a href="#results">평가 결과</a><a href="#verifier">검증자</a><a href="#pareto">결함 원인</a><a href="#demo">데모</a><a href="#progress">진행 상황</a><a href="#ask">여쭙고 싶은 점</a>
+  <a href="#arch">구조</a><a href="#quality">품질 정의</a><a href="#why">품질비용</a><a href="#results">평가 결과</a><a href="#verifier">검증자</a><a href="#freetext">자유 서술</a><a href="#pareto">결함 원인</a><a href="#demo">데모</a><a href="#progress">진행 상황</a><a href="#ask">여쭙고 싶은 점</a>
 </div></nav>
 
-<section class="band alt" id="why">
+<section class="band" id="arch">
+  <div class="wrap">
+    <h2>LLM은 숫자를 만들지 않고, 사람이 읽어야 하던 글을 읽습니다</h2>
+    <p class="sub">여섯 단계마다 코드, LLM(gpt-4o-mini), 담당자가 나눠 맡습니다. 숫자와 판정 규칙은 코드, 자유 서술과 문장은 LLM, 결정은 사람입니다.</p>
+    <div class="key"><span><span class="tag c">코드</span>결정적 계산, 같은 입력이면 같은 결과</span><span><span class="tag l">LLM</span>읽고 고르고 쓰기</span><span><span class="tag h">사람</span>최종 결정</span></div>
+    <div class="stages" id="stages"></div>
+    <div class="loop" aria-label="판정 루프">
+      <span>판정 에이전트가 도구를 골라 호출</span><i>→</i><span>항목별 분류·결함 코드 제출</span><i>→</i><span>코드가 인정 금액·판정 계산</span><i>→</i><span>검증자: 코드 70% + 루브릭 30%</span><i>→</i><span>불일치면 피드백과 함께 재판정, 최대 2회</span><i>→</i><span>그래도 실패면 담당자에게</span>
+    </div>
+    <p class="note">에이전트라고 부르는 부분은 판정과 계획서 검토입니다. LLM이 어떤 도구(항목 조회, 규칙 검색, 과거 담당자 사례 검색, 웹 검색)를 언제 부를지 정하고, 오류가 돌아오면 고쳐 다시 제출합니다. 단계 전환은 오케스트레이터 코드가 정하고, 사람 결정 지점에서 멈췄다가 응답을 받아 이어 갑니다. 전체로 보면 에이전트 단계를 품은 워크플로입니다.</p>
+  </div>
+</section>
+
+<section class="band alt" id="quality">
+  <div class="wrap">
+    <h2>품질을 셋으로 나눠 정의했습니다: 서류, 판정, 그리고 판정을 재는 검증자</h2>
+    <div class="qd">
+      <div class="card"><div class="lbl">신청 품질 · 학생 서류</div><h3>처음부터 맞게 냈는가</h3><ul><li>1차 통과율</li><li>건당 결함 수, 결함 코드 파레토</li><li>계획서 단계 안내 후 미지원 항목 감소</li></ul></div>
+      <div class="card hot"><div class="lbl">검토 품질 · 담당자 또는 에이전트</div><h3>판정이 맞았는가</h3><ul><li>잘못된 승인(2종 오류, 과지급)</li><li>잘못된 정정요청(1종 오류, 담당자 시간)</li><li>결함 코드 정밀도·재현율, 금액 오차, 근거 조항 정확도</li><li>담당자에게 넘긴 비율</li></ul></div>
+      <div class="card"><div class="lbl">측정 시스템 품질 · 검증자</div><h3>잘못된 판정을 잡는가</h3><ul><li>오염시킨 판정 적발률</li><li>맞는 판정을 틀렸다고 잡는 오탐</li><li>기준 자체의 편향(자유 서술에서 확인)</li></ul></div>
+    </div>
+    <div class="grid2">
+      <div>
+        <h3>문제가 생기는 곳</h3>
+        <div class="src">
+          <div><b>양식</b><span>보고서에 식비·현지교통비 칸, 계획서에 기타 칸이 있어 미지원 항목이 계속 들어옵니다.</span></div>
+          <div><b>자유 서술 내역</b><span>'Lufthansa return ticket'처럼 칸 이름·키워드로는 분류가 안 됩니다. 규칙만으로는 25건 중 2건만 맞았습니다.</span></div>
+          <div><b>숙박 기간·환율</b><span>개인 일정 숙박 판단과 결제일 환율 찾기가 검토 시간을 씁니다.</span></div>
+          <div><b>규칙 공백</b><span>공휴일 환율, 2인 1실 분담은 규칙이 없어 담당자 판단이 필요합니다.</span></div>
+          <div><b>검증 기준</b><span>검증자가 규칙 분류를 기준으로 삼으면 규칙과 같은 실수를 정답으로 강요합니다.</span></div>
+        </div>
+      </div>
+      <div>
+        <h3>기대하는 효과</h3>
+        <ul class="pts">
+          <li><b>평가 비용</b>: 담당자는 30분 대조 대신 계산·근거가 붙은 초안을 확인합니다(초안 확인 10분은 가정값, 섀도 런으로 측정 예정).</li>
+          <li><b>외부 실패 비용</b>: 100건에서 잘못된 승인 0건, 모든 승인은 담당자가 환급액을 확정합니다.</li>
+          <li><b>내부 실패 비용</b>: 정정 메일 초안과 재제출 때 지난 지적사항 해결 여부를 자동으로 보여 줍니다.</li>
+          <li><b>예방 비용</b>: 계획서 승인 때 미지원 예산을 미리 알려 보고서 단계 결함을 줄입니다.</li>
+          <li><b>개선 근거</b>: 결함 파레토로 양식 수정과 규칙 확정을 요청할 항목을 고릅니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="why">
   <div class="wrap">
     <h2>정산 검토를 품질비용으로 보면 에이전트가 줄이는 곳이 보입니다</h2>
     <p class="sub">학생지원팀 인터뷰 기준: 검토 1건에 약 30분, 정정 요청은 건당 1~2회입니다.</p>
@@ -165,7 +232,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<section class="band" id="results">
+<section class="band alt" id="results">
   <div class="wrap">
     <h2>기본 60건은 모두 맞혔고, 고난도 40건에서 검증자가 차이를 만들었습니다</h2>
     <div class="grid2">
@@ -178,32 +245,63 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
         <h3>같은 실행에서 검증 전과 후</h3>
         <div class="ba" style="margin-top:6px">
           <div><span>잘못된 승인</span><span class="num">0 → 0건</span></div>
-          <div><span>잘못된 정정요청</span><span class="num">1 → <em>0건</em></span></div>
+          <div><span>잘못된 정정요청</span><span class="num">2 → <em>1건</em></span></div>
           <div><span>인정 총액 정확 일치</span><span class="num">96 → <em>99%</em></span></div>
-          <div><span>과지급액</span><span class="num">186,118 → <em>38,770원</em></span></div>
-          <div><span>담당자에게 넘긴 비율</span><span class="num">6 → 7%</span></div>
+          <div><span>재판정으로 고쳐진 건</span><span class="num"><em>4건</em>, 나빠진 건 0</span></div>
+          <div><span>담당자에게 넘긴 비율</span><span class="num">6 → 6%</span></div>
         </div>
-        <p class="note">남은 38,770원은 담당자에게 넘어간 PF-063(공항-호텔 택시) 건이라 자동으로 지급되지 않습니다.</p>
+        <p class="note">남은 1건(PF-076)은 항공권 환불 −120,000원을 미지원으로 본 정정요청입니다. 담당자가 메일 발송 전에 보므로 지급으로 이어지지 않습니다. 검증자 기준을 바꾼 뒤(아래) 다시 돌린 결과입니다.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="verifier">
+<section class="band" id="verifier">
   <div class="wrap">
-    <h2>검증 기준을 "점수 0.7 이상"에서 "코드 불일치 0건"으로 바꿨습니다</h2>
+    <h2>검증 기준을 두 번 바꿨습니다: 점수에서 코드 불일치로, 그리고 비대칭으로</h2>
     <div class="grid2">
       <div>
         <ul class="pts">
           <li>처음 기준에서는 항목 하나가 틀려도 0.8~0.9점이 나와 틀린 6건이 모두 통과했습니다.</li>
           <li>정답 판정을 일부러 오염시켜 보니, 처음 기준은 96건 중 54건만 잡았고 놓친 건의 과지급이 1,821,552원이었습니다.</li>
-          <li>코드 재계산과 하나라도 다르면 실패로 바꾸자 96건을 모두 잡았습니다. 정답을 틀렸다고 잘못 잡은 경우는 0건이었습니다.</li>
+          <li>코드 재계산과 하나라도 다르면 실패로 바꾸자 96건을 모두 잡았습니다.</li>
+          <li>그 뒤 자유 서술 세트에서 이 기준이 오히려 맞는 판정을 망치는 것을 보고(아래), 분류는 비대칭으로 보게 바꿨습니다. 과지급으로 이어지는 쪽(미지원을 지원으로)은 계속 재판정하고, 반대쪽(지원을 미지원으로)은 담당자에게 '분류 확인 필요'로 표시만 합니다. 오탐은 0건입니다.</li>
         </ul>
         <p class="note">LLM 루브릭 점수는 정답 0.93, 오염 0.77~0.81로 차이가 작았습니다. 판정과 검증이 같은 모델(gpt-4o-mini)이라는 한계도 있습니다.</p>
       </div>
       <div>
-        <div class="legend"><span><i class="sw" style="background:var(--grey)"></i>처음 기준</span><span><i class="sw" style="background:var(--red)"></i>바꾼 기준</span></div>
+        <div class="legend"><span><i class="sw" style="background:var(--grey)"></i>처음 기준(점수 0.7)</span><span><i class="sw" style="background:var(--red)"></i>지금 기준(코드 불일치, 비대칭)</span></div>
         <div class="bars" id="inj"></div>
+        <p class="note">'지원을 미지원으로' 25건은 재판정하지 않지만 25건 모두 담당자에게 '분류 확인 필요'로 표시됩니다. 정정요청이라 어차피 담당자가 메일 발송 전에 봅니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="freetext">
+  <div class="wrap">
+    <h2>규칙이 못 읽는 내역에서는 검증자가 오히려 품질을 떨어뜨렸고, 이를 찾아 고쳤습니다</h2>
+    <p class="sub">100건 테스트셋은 정답도 규칙으로 만들어 규칙 코드가 100%입니다. 그래서 규칙이 틀리도록 일부러 설계한 자유 서술 세트 25건을 따로 만들었습니다.</p>
+    <div class="grid2">
+      <div>
+        <h3>세트 구성</h3>
+        <ul class="pts">
+          <li><b>숨은 지원 항목 12건</b>: 'Lufthansa ICN-VIE return ticket'(기타 칸), 'Allianz Travel 해외 여행자 플랜', 'AREX express Seoul Stn → ICN T1'. 정답은 승인인데 규칙은 미지원으로 봅니다.</li>
+          <li><b>숨은 미지원 항목 11건</b>: 보험료 칸의 '제주 렌터카 대여료', 국내교통비 칸의 '인천공항 환전소 환전 수수료', 참가비 칸의 '학회 갈라 디너 티켓'. 규칙은 칸 이름과 지명을 믿고 승인합니다.</li>
+          <li><b>둘이 섞인 2건</b>.</li>
+        </ul>
+        <div class="ex"><b>무슨 일이 있었나 (FT-13)</b><br>에이전트는 보험료 칸의 '제주 렌터카 대여료'를 미지원으로 맞게 판정했습니다. 검증자가 "규칙 분류는 칸 이름 '보험료'이니 보험료로 고치라"고 피드백했고, 에이전트가 따라 고쳐 잘못된 승인이 되었습니다. 검증자(게이지)가 판정 대상과 같은 오류를 가지고 있었던 것입니다.</div>
+      </div>
+      <div>
+        <h3>판정 정확도 (25건)</h3>
+        <div class="legend"><span><i class="sw" style="background:var(--grey)"></i>고치기 전</span><span><i class="sw" style="background:var(--blue)"></i>고친 뒤</span></div>
+        <div class="bars" id="ft"></div>
+        <div class="ba" style="margin-top:18px">
+          <div><span>잘못된 승인 (C 조건)</span><span class="num">11 → <em>2건</em></span></div>
+          <div><span>과지급액 (C 조건)</span><span class="num">3,074,350 → <em>647,933원</em></span></div>
+          <div><span>100건 C 조건</span><span class="num">99% 유지, 잘못된 승인 0</span></div>
+        </div>
+        <p class="note">고친 것: 검증자 분류 기준 비대칭화, 분류와 결함 코드가 모순될 때 내역을 다시 읽으라는 피드백, 판정 프롬프트에 칸 이름을 믿지 않는 원칙. 남은 오류는 대부분 숨은 지원 항목을 미지원으로 본 잘못된 정정요청(8건)입니다. 정답 분류는 설계자가 붙인 것이라 담당자 확인이 필요합니다.</p>
       </div>
     </div>
   </div>
@@ -236,7 +334,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
     <h2>계획서부터 완료 메일까지 돌려 봤습니다</h2>
     <p class="sub">합성 계획서 5건, 정산 6건, 재제출 1건. 학생 메일 8건이 모두 담당자 승인을 거쳐 발송함에 들어갔습니다.</p>
     <div class="cases" id="cases"></div>
-    <p class="note">학회 조회는 웹 검색 대신 가상 학회 목록을 씁니다. 테스트셋 학회가 모두 가상이라 웹에서는 찾을 수 없기 때문입니다. 메일은 실제로 보내지 않습니다.</p>
+    <p class="note">학회 조회는 가상 학회 목록을 먼저 보고, 없으면 웹을 검색합니다(학회 이름만 보냄). LLM은 검색 결과의 원문 문장만 인용하고 날짜 비교는 코드가 합니다. 실제 학회 IISE 2027은 개최지와 날짜를 찾아 일치를 확인했고, 결과가 서로 다른 INFORMS 2027은 "확인 못 함"으로 담당자에게 넘겼습니다. 메일은 실제로 보내지 않습니다.</p>
     <pre><code>python scripts/run_demo.py                # 정해 둔 응답으로 자동 진행
 python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 입력</code></pre>
   </div>
@@ -259,9 +357,9 @@ python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 �
         <h3>만들면서 배운 점</h3>
         <ul class="pts r">
           <li>LLM이 날짜 비교 같은 사실을 틀리게 썼습니다. 확인 사항과 메일 속 숫자는 코드가 만듭니다.</li>
-          <li>합성 테스트셋에서는 규칙 코드만으로 100%가 나옵니다. 에이전트의 몫은 자유 서술, 실제 문서, 계획서 요약처럼 규칙으로 안 되는 부분이라 이를 따로 평가해야 합니다.</li>
+          <li>합성 테스트셋에서는 규칙 코드만으로 100%가 나옵니다. 규칙이 틀리는 세트를 따로 만들고 나서야 검증자의 편향이 보였습니다. 검증 효과는 기준과 다른 데이터에서 재야 합니다.</li>
         </ul>
-        <p class="note">저장소: <a href="https://github.com/seonyeongmonkey/postech-pathfinder-agent">github.com/seonyeongmonkey/postech-pathfinder-agent</a> · 테스트 43개 통과</p>
+        <p class="note">저장소: <a href="https://github.com/seonyeongmonkey/postech-pathfinder-agent">github.com/seonyeongmonkey/postech-pathfinder-agent</a> · 테스트 45개 통과</p>
       </div>
     </div>
   </div>
@@ -271,8 +369,8 @@ python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 �
   <div class="wrap">
     <h2>여쭙고 싶은 점</h2>
     <ol class="q">
-      <li><b>평가 설계.</b> 규칙으로 만든 테스트셋에서는 규칙 코드가 100%입니다. 에이전트 효과를 보이려면 자유 서술 내역과 PDF 영수증처럼 규칙으로 안 되는 평가 세트를 만들려 합니다. 이 방향이 맞을까요?</li>
-      <li><b>검증 모델.</b> 지금 API 키로는 gpt-4o-mini만 쓸 수 있어 판정과 검증이 같은 모델입니다. 다른 모델 권한을 받을 수 있을까요?</li>
+      <li><b>평가 설계.</b> 규칙이 틀리도록 설계한 자유 서술 세트 25건을 만들었습니다. 정답 분류를 제가 붙였는데, 담당자 검토 없이 평가 근거로 써도 될까요? PDF 영수증 세트도 같은 방식으로 만들려 합니다.</li>
+      <li><b>검증 모델.</b> 지금 API 키로는 gpt-4o-mini만 쓸 수 있어 판정과 검증이 같은 모델입니다. 자유 서술 세트의 남은 오류(56%)는 모델 한계로 보입니다. 다른 모델 권한을 받을 수 있을까요?</li>
       <li><b>손실 가정값.</b> 정정 1회 15분, 환수 60분을 가정으로 밝히고 민감도 분석으로 보완해도 될까요?</li>
     </ol>
   </div>
@@ -284,15 +382,29 @@ python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 �
 
 <script>
 {
-const acc=[["rules 모드 (코드만)",100,"var(--grey)"],["에이전트, 검증자 없음",99,"var(--grey)"],["에이전트 + 검증자",99,"var(--blue)"],["LLM 단독 (이전 실험)",71.7,"var(--grey)"]];
+const acc=[["rules 모드 (코드만)",100,"var(--grey)"],["에이전트, 검증자 없음",98,"var(--grey)"],["에이전트 + 검증자",99,"var(--blue)"],["LLM 단독 (이전 실험)",71.7,"var(--grey)"]];
 document.getElementById("acc").innerHTML=acc.map(([l,v,c])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${v}%</span></div><div class="track"><div class="fill" style="width:${v}%;background:${c}"></div></div></div>`).join("");
 
-const inj=[["결함 코드 삭제",19,25,25],["승인으로 바꾸기",24,25,25],["미지원을 지원으로",11,21,21],["지원을 미지원으로",0,25,25]];
+const inj=[["결함 코드 삭제",19,25,25],["승인으로 바꾸기",24,25,25],["미지원을 지원으로 (과지급 위험)",11,21,21],["지원을 미지원으로 (담당자 표시)",0,0,25]];
 document.getElementById("inj").innerHTML=inj.map(([l,p,s,n])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${p} → ${s} / ${n}</span></div><div class="track"><div class="fill" style="width:${p/n*100}%;background:var(--grey)"></div></div><div class="track"><div class="fill" style="width:${s/n*100}%;background:var(--red)"></div></div></div>`).join("");
 
 const par=[["미지원 항목 D1",26],["개인 일정 숙박 D2",17],["증빙 누락 D3",12],["금액·환율 D4",12],["규칙 미정 D6",6],["중복 D5",5]];
 const tot=par.reduce((a,[,n])=>a+n,0);let cum=0;
 document.getElementById("par").innerHTML=par.map(([l,n],i)=>{cum+=n;return `<div class="row"><span>${l}</span><div class="track"><div class="fill" style="width:${n/par[0][1]*100}%;background:${i?"var(--blue)":"var(--red)"}"></div></div><span class="cum"><b class="num">${n}</b> · ${Math.round(cum/tot*100)}%</span></div>`}).join("");
+
+const ft=[["rules 모드 (코드만)",8,8],["B: 에이전트",40,56],["C: 에이전트 + 검증자",4,56]];
+document.getElementById("ft").innerHTML=ft.map(([l,a,b])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${a}% → ${b}%</span></div><div class="track"><div class="fill" style="width:${a}%;background:var(--grey)"></div></div><div class="track"><div class="fill" style="width:${b}%;background:var(--blue)"></div></div></div>`).join("");
+
+const T={c:"코드",l:"LLM",h:"사람"};
+const stages=[
+  ["계획서 검토","PlanReviewAgent",[["c","예산 항목 분류, 한도, 출국~귀국 일수, 학회 날짜 비교, 확인 사항 문장"],["l","웹 검색 결과에서 학회 정보 원문 인용, 담당자용 요약, 전공 관련성 의견"],["h","승인·보류·반려, 정정 메일 발송 승인"]]],
+  ["접수","IntakeAgent",[["c","보고서 표와 영수증 합계 대조, 빠진 서류 찾기"],["l","학생에게 물을 질문과 선택지 작성"],["h","학생이 선택지로 답함"]]],
+  ["판정","JudgeAgent · 도구 5개",[["c","결제일 환율, 숙박 인정 박수, 중복 영수증, 공휴일, 인정 금액과 판정"],["l","내역을 읽고 항목 분류, 결함 코드와 근거 조항 선택, 학생 안내 문장"]]],
+  ["검증","ClaimVerifier",[["c","결함 코드·판정 재계산, 분류 비대칭 확인 (점수의 70%)"],["l","루브릭 4개 기준: 조항 일치, 분류 근거, 안내 정확성, 공손함 (30%)"]]],
+  ["담당자 검토","HITL 중단과 재개",[["c","최종 환급 보고, 메일 속 숫자, 재제출 시 지난 지적 해결 여부"],["h","승인·수정·반려, 메일 발송 승인, 환급액 확정"]]],
+  ["기록과 사례","SQLite 메모리",[["c","판정, 담당자 결정, 발송함 저장"],["l","규칙 없는 건에서 과거 담당자 결정 사례를 찾아 참고"]]]
+];
+document.getElementById("stages").innerHTML=stages.map(([t,w,r])=>`<div class="stg"><h3>${t}</h3><div class="who">${w}</div>${r.map(([k,x])=>`<p><span class="tag ${k}">${T[k]}</span>${x}</p>`).join("")}</div>`).join("");
 
 const H=s=>/심사|승인|확정|결정|질문/.test(s);
 const cases=[
