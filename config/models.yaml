@@ -33,8 +33,10 @@ router:
 # lec08_04 ModelSelector: TaskType별 모델.
 # 판정(ORCHESTRATION)과 검증(EVALUATION)은 다른 모델을 쓴다(같은 모델의 같은 실수를 피하기 위해).
 # 환경 변수 PF_MODEL / PF_VERIFIER_MODEL 이 있으면 각각 orchestration / evaluation 모델을 덮어쓴다.
+# 2026-12 현재 API 키 프로젝트는 gpt-4o-mini 만 접근 가능하다. 다른 모델 권한을 받기 전까지는
+# 검증도 같은 모델을 쓰고(역할 프롬프트와 코드 검증으로 차이를 둔다), 권한이 생기면 evaluation 만 바꾼다.
 task_models:
   orchestration: {model: gpt-4o-mini, max_tokens: 4000}
-  evaluation:    {model: gpt-4.1-mini, max_tokens: 2000}
+  evaluation:    {model: gpt-4o-mini, max_tokens: 2000}   # 원래 계획: 판정과 다른 모델 (예: gpt-4.1-mini)
   generation:    {model: gpt-4o-mini, max_tokens: 2000}
   extraction:    {model: gpt-4o-mini, max_tokens: 2000}
