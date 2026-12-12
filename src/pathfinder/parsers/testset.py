@@ -87,49 +87,53 @@ def _rows(ws):
         yield dict(zip(header, r))
 
 
+def line_from_row(r: dict) -> LineItem:
+    """테스트셋 '신청항목' 열 이름의 한 행 → LineItem (업로드 파일도 같은 열을 쓴다)."""
+    return LineItem(
+        claim_id=str(r["신청ID"]).strip(),
+        line_no=int(r["항목번호"]),
+        receipt_no=str(r["영수증번호"]),
+        item=str(r["신청 항목"]).strip(),
+        detail=str(r["내역"] or "").strip(),
+        pay_date=_d(r["결제일"]),
+        currency=str(r["통화"]).strip(),
+        amount_foreign=Decimal(str(r["결제 금액(결제 통화)"])),
+        claimed_krw=int(r["신청 원화금액(원)"]),
+        has_evidence=_yn(r["증빙 첨부"]) is True,
+        check_in=_d(r.get("체크인")),
+        check_out=_d(r.get("체크아웃")),
+        note=(str(r["비고"]).strip() if r.get("비고") else None),
+    )
+
+
+def claim_from_row(r: dict, lines: list[LineItem]) -> Claim:
+    """테스트셋 '신청건' 열 이름의 한 행 → Claim."""
+    return Claim(
+        claim_id=str(r["신청ID"]).strip(),
+        domestic=(r["활동구분"] == "국내"),
+        country=r["국가"] or "",
+        city=r["도시"] or "",
+        event_start=_d(r["학회 시작일"]),
+        event_end=_d(r["학회 종료일"]),
+        depart=_d(r["출발일"]),
+        return_=_d(r["복귀일"]),
+        schedule_changed=_yn(r["일정 변경"]) is True,
+        reason_doc=_yn(r.get("사유서 첨부")),
+        lines=lines,
+        title=r.get("활동명(가상)"),
+        activity_type=r.get("활동 유형"),
+        set_name=r.get("세트"),
+    )
+
+
 def load_testset(path: str | Path = TESTSET_100) -> TestSet:
     wb = openpyxl.load_workbook(path, data_only=True)
 
     lines_by_claim: dict[str, list[LineItem]] = {}
     for r in _rows(wb["신청항목"]):
-        li = LineItem(
-            claim_id=r["신청ID"],
-            line_no=int(r["항목번호"]),
-            receipt_no=str(r["영수증번호"]),
-            item=str(r["신청 항목"]).strip(),
-            detail=str(r["내역"] or "").strip(),
-            pay_date=_d(r["결제일"]),
-            currency=str(r["통화"]).strip(),
-            amount_foreign=Decimal(str(r["결제 금액(결제 통화)"])),
-            claimed_krw=int(r["신청 원화금액(원)"]),
-            has_evidence=_yn(r["증빙 첨부"]) is True,
-            check_in=_d(r["체크인"]),
-            check_out=_d(r["체크아웃"]),
-            note=(str(r["비고"]).strip() if r.get("비고") else None),
-        )
+        li = line_from_row(r)
         lines_by_claim.setdefault(li.claim_id, []).append(li)
-
-    claims: list[Claim] = []
-    for r in _rows(wb["신청건"]):
-        cid = r["신청ID"]
-        claims.append(
-            Claim(
-                claim_id=cid,
-                domestic=(r["활동구분"] == "국내"),
-                country=r["국가"] or "",
-                city=r["도시"] or "",
-                event_start=_d(r["학회 시작일"]),
-                event_end=_d(r["학회 종료일"]),
-                depart=_d(r["출발일"]),
-                return_=_d(r["복귀일"]),
-                schedule_changed=_yn(r["일정 변경"]) is True,
-                reason_doc=_yn(r["사유서 첨부"]),
-                lines=lines_by_claim.get(cid, []),
-                title=r["활동명(가상)"],
-                activity_type=r.get("활동 유형"),
-                set_name=r.get("세트"),
-            )
-        )
+    claims = [claim_from_row(r, lines_by_claim.get(r["신청ID"], [])) for r in _rows(wb["신청건"])]
 
     rates: dict[tuple[str, date], Decimal] = {}
     units: dict[str, int] = {}

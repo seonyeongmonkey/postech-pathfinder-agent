@@ -12,13 +12,20 @@ from pathfinder.settings import DATA_DIR
 PLANS_YAML = DATA_DIR / "samples" / "plans.yaml"
 
 
-def load_plans(path: str | Path = PLANS_YAML) -> dict[str, Plan]:
-    data = yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    plans = {}
-    for p in data:
-        p = dict(p)
+def plan_from_dict(p: dict) -> Plan:
+    p = dict(p)
+    if "return" in p:
         p["return_"] = p.pop("return")
-        p["budget"] = [BudgetRow(row_no=i, **r) for i, r in enumerate(p["budget"], 1)]
-        plan = Plan.model_validate(p)
-        plans[plan.plan_id] = plan
-    return plans
+    p["budget"] = [BudgetRow(row_no=i, **{k: v for k, v in r.items() if k != "row_no"}) for i, r in enumerate(p["budget"], 1)]
+    return Plan.model_validate(p)
+
+
+def plans_from_yaml_text(text: str) -> dict[str, Plan]:
+    data = yaml.safe_load(text)
+    if isinstance(data, dict):
+        data = [data]
+    return {(plan := plan_from_dict(p)).plan_id: plan for p in data}
+
+
+def load_plans(path: str | Path = PLANS_YAML) -> dict[str, Plan]:
+    return plans_from_yaml_text(Path(path).read_text(encoding="utf-8"))
