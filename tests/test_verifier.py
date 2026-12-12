@@ -52,8 +52,8 @@ def test_wrong_line_lowers_score_and_feedback_names_line():
     assert not hard and score < 1.0
     assert [(i.line_no, i.expected) for i in issues] == [(1, "")]
     # PRD 규칙은 통과, 엄격 규칙은 실패
-    prd = asyncio.run(ClaimVerifier(use_llm=False).evaluate(c, calcs, bad))
-    strict = asyncio.run(ClaimVerifier(use_llm=False, fail_on_code_issue=True).evaluate(c, calcs, bad))
+    prd = asyncio.run(ClaimVerifier(use_llm=False, fail_on_code_issue=False).evaluate(c, calcs, bad))
+    strict = asyncio.run(ClaimVerifier(use_llm=False).evaluate(c, calcs, bad))  # 기본값: 코드 불일치 시 실패
     assert prd.passed and not strict.passed
     assert "#1 결함 코드" in strict.feedback
 

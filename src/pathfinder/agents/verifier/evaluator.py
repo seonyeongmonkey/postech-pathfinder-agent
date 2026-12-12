@@ -1,7 +1,7 @@
 """lec05 OutlineEvaluator / lec08_03 EnhancedOutlineEvaluator 패턴: ClaimVerifier.evaluate → VerificationResult.
 
 score = 0.7 × 코드 검증 + 0.3 × LLM 루브릭((평균−1)/4)
-passed = score ≥ threshold 이고 하드 실패 없음
+passed = score ≥ threshold 이고 하드 실패 없음이고 코드 검증 불일치 없음(fail_on_code_issue, 기본값)
 하드 실패: 판정이 '승인'인데 코드 재계산(rules_decide)의 판정 또는 인정 총액과 다름 (점수와 상관없이 실패)
 
 코드 검증 항목
@@ -105,10 +105,10 @@ class ClaimVerifier:
         model: str | None = None,
         threshold: float = DEFAULT_THRESHOLD,
         use_llm: bool = True,
-        fail_on_code_issue: bool = False,
+        fail_on_code_issue: bool = True,
     ):
-        """fail_on_code_issue: 실험 옵션. True 면 코드 검증 불일치가 하나라도 있으면 점수와 상관없이 실패.
-        PRD 기본 규칙(False)은 '승인인데 재계산 불일치'만 하드 실패다."""
+        """fail_on_code_issue: 기본 True(2026-12-13 결정). 코드 검증 불일치가 하나라도 있으면 점수와 상관없이 실패.
+        False 는 처음 PRD 규칙(점수 임계값 + 승인 하드 실패만)으로, 비교 실험용으로 남긴다."""
         self.model = model or ModelSelector().select(TaskType.EVALUATION).model
         self.threshold = threshold
         self.use_llm = use_llm

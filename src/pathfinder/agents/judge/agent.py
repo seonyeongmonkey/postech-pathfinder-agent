@@ -39,7 +39,7 @@ class JudgeAgent(BaseAgent[JudgeState]):
         if not self.state.messages:
             self.state.messages = [
                 {"role": "system", "content": build_system_prompt()},
-                {"role": "user", "content": build_user_prompt(state.claim.claim_id)},
+                {"role": "user", "content": build_user_prompt(state.claim.claim_id, state.intake_notes, len(state.cases))},
             ]
         self._initialized = True
         return self

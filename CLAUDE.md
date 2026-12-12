@@ -113,7 +113,7 @@ Pathfinder는 학부생의 해외·국내 학회 참가 등을 지원하는 바�
 - 결함이 없으면 **승인**
 - 그 외는 **정정요청**
 
-비대칭 원칙: 잘못된 승인(과지급, 소비자 위험에 해당하는 2종 오류)이 잘못된 정정요청(1종 오류)보다 손실이 크다. 애매하면 승인하지 않고 담당자확인으로 올린다. 검증자는 점수와 상관없이 "승인인데 코드 재계산 결과와 불일치"면 무조건 실패 처리한다.
+비대칭 원칙: 잘못된 승인(과지급, 소비자 위험에 해당하는 2종 오류)이 잘못된 정정요청(1종 오류)보다 손실이 크다. 애매하면 승인하지 않고 담당자확인으로 올린다. 검증자는 점수와 상관없이 "승인인데 코드 재계산 결과와 불일치"면 무조건 실패 처리한다(하드 실패). 또한 코드 검증(분류 지원 여부, 결함 코드, 판정 재계산)에서 불일치가 하나라도 있으면 점수와 상관없이 실패 처리해 재판정한다(2026-12-13 결정: 임계값 0.7만으로는 항목 하나가 틀린 판정이 0.8~0.9점으로 통과해 재판정이 일어나지 않았다. eval/reports/verifier_t0.7_* 와 verifier-strictcode_t0.7_* 비교).
 
 ---
 
@@ -223,7 +223,7 @@ agent_assisted_review_min: 10   # 에이전트 초안 확인 시 담당자 검�
    → JudgeAgent (ReAct): 도구로 계산·조회 → submit_decision(항목별 결함 코드, 조항, 안내)
    → 시스템이 결함 코드로 인정 금액·판정 계산
    → Verifier: score = 0.7 × 코드 검증 + 0.3 × LLM 루브릭
-        통과(score ≥ 0.7, 하드 실패 없음) → Reporter
+        통과(score ≥ 0.7, 하드 실패 없음, 코드 검증 불일치 없음) → Reporter
         실패 → 피드백과 함께 JudgeAgent 재판정 (최대 2회)
         2회 후에도 실패 → 담당자확인 (HITL)
    → D6 있음 → 담당자확인 (HITL)
@@ -435,7 +435,7 @@ class VerificationResult(BaseModel):
     rubric: dict[str, CriterionScore]
     score: float                     # 0.7*code + 0.3*rubric_norm
     hard_fail: bool                  # 승인인데 재계산 불일치
-    passed: bool                     # score >= threshold and not hard_fail
+    passed: bool                     # score >= threshold and not hard_fail and not code_issues
     feedback: str
 ```
 

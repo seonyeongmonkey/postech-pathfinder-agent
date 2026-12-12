@@ -72,8 +72,16 @@ def build_system_prompt(rules: Rules | None = None) -> str:
     )
 
 
-def build_user_prompt(claim_id: str) -> str:
-    return f"신청 {claim_id} 의 정산을 판정하세요. inspect_lines 부터 호출하세요."
+def build_user_prompt(claim_id: str, intake_notes: str | None = None, n_cases: int = 0) -> str:
+    msg = f"신청 {claim_id} 의 정산을 판정하세요. inspect_lines 부터 호출하세요."
+    if n_cases:
+        msg += f"\n이 신청의 항목과 비슷한 과거 담당자 결정 사례가 {n_cases}건 있습니다. search_cases 로 확인하세요."
+    if intake_notes:
+        msg += (
+            "\n\n접수 단계에서 학생에게 확인한 내용입니다. 판정은 제출된 서류 기준으로 하되, "
+            f"안내 문구에 반영하세요.\n{intake_notes}"
+        )
+    return msg
 
 
 def build_feedback_prompt(feedback: str, attempt: int) -> str:

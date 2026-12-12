@@ -48,8 +48,9 @@ async def judge_with_verification(
     model: str | None = None,
     cases: list[dict[str, Any]] | None = None,
     max_rejudge: int = MAX_REJUDGE,
+    intake_notes: str | None = None,
 ) -> LoopResult:
-    kwargs: dict[str, Any] = {"claim": claim, "calcs": calcs, "cases": cases or []}
+    kwargs: dict[str, Any] = {"claim": claim, "calcs": calcs, "cases": cases or [], "intake_notes": intake_notes}
     if model:
         kwargs["model"] = model
     state = JudgeState(**kwargs)

@@ -164,3 +164,13 @@ def rules_decide(claim: Claim, calcs: dict[int, LineCalc], rules: Rules | None =
     """rules 모드: LLM 없이 규칙만으로 판정."""
     rules = rules or load_rules()
     return compute_allowed(claim, calcs, rule_judgements(claim, calcs, rules), rules, summary="rules")
+
+
+def escalation_decision(claim: Claim, calcs: dict[int, LineCalc], reason: str) -> Decision:
+    """에이전트가 판정을 내지 못했을 때: 모든 항목을 D6(담당자확인)으로 넘긴다. 승인으로 새지 않게."""
+    judgements = [
+        LineJudgement(line_no=l.line_no, category="기타", defect_code="D6", clause_ids=[],
+                      message="자동 판정에 실패해 담당자가 확인합니다.", rationale=reason)
+        for l in claim.lines
+    ]
+    return compute_allowed(claim, calcs, judgements, summary=f"자동 판정 실패: {reason}")

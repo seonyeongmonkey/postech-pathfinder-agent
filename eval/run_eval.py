@@ -5,7 +5,7 @@
 
 --mode rules   결정적 코드만 (LLM 없음). 기준선은 내역 키워드 포함(기본값)
 --mode agent   B 조건: 판정 에이전트(도구 사용), 검증자 없음
---mode agent+verifier   C 조건: + 검증자(임계값 --threshold, 재판정 최대 2회) [--fail-on-code-issue 실험 옵션]
+--mode agent+verifier   C 조건: + 검증자(임계값 --threshold, 재판정 최대 2회) [--prd-rule 비교용]
 --mode llm     A 조건, M6 에서 구현
 --strict       rules.yaml 의 내역 키워드 분류(detail_keywords)를 끄고 PRD 국내 교통 키워드만 쓴다
 
@@ -24,8 +24,8 @@ from datetime import datetime
 from typing import Any
 
 from eval.metrics import CODES, ClaimRow, compute_metrics
-from pathfinder.domain.decision import compute_allowed, rules_decide
-from pathfinder.domain.models import Claim, Decision, LineCalc, LineJudgement
+from pathfinder.domain.decision import escalation_decision, rules_decide
+from pathfinder.domain.models import Claim, Decision
 from pathfinder.domain.rules import load_rules
 from pathfinder.parsers.testset import TestSet, load_testset
 from pathfinder.settings import REPORTS_DIR
@@ -65,16 +65,6 @@ def run_rules(set_name: str, strict: bool) -> tuple[list[ClaimRow], list[dict]]:
     claims = ts.subset(set_name)
     rows = [_row(ts, c, rules_decide(c, compute_line_calcs(c, ts.fx, rules), rules)) for c in claims]
     return rows, line_mismatches(ts, claims, rows)
-
-
-def escalation_decision(claim: Claim, calcs: dict[int, LineCalc], reason: str) -> Decision:
-    """에이전트가 판정을 내지 못했을 때: 모든 항목을 D6(담당자확인)으로 넘긴다. 승인으로 새지 않게."""
-    judgements = [
-        LineJudgement(line_no=l.line_no, category="기타", defect_code="D6", clause_ids=[],
-                      message="자동 판정에 실패해 담당자가 확인합니다.", rationale=reason)
-        for l in claim.lines
-    ]
-    return compute_allowed(claim, calcs, judgements, summary=f"자동 판정 실패: {reason}")
 
 
 async def run_agent(set_name: str, model: str | None, concurrency: int, limit: int | None):
@@ -303,8 +293,8 @@ def main() -> None:
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None)
     ap.add_argument("--threshold", type=float, default=0.7)
-    ap.add_argument("--fail-on-code-issue", action="store_true",
-                    help="실험: 코드 검증 불일치가 하나라도 있으면 검증 실패(재판정)")
+    ap.add_argument("--prd-rule", action="store_true",
+                    help="비교용: 처음 PRD 규칙(임계값 + 승인 하드 실패만). 기본은 코드 불일치 시 실패")
     args = ap.parse_args()
 
     stats = vstats = first_metrics = None
@@ -327,14 +317,14 @@ def main() -> None:
         model = args.model or ModelSelector().select(TaskType.ORCHESTRATION).model
         vmodel = ModelSelector().select(TaskType.EVALUATION).model
         rows, mismatches, runs, first_rows = asyncio.run(run_agent_verified(
-            args.set, model, args.concurrency, args.limit, args.threshold, args.fail_on_code_issue))
+            args.set, model, args.concurrency, args.limit, args.threshold, not args.prd_rule))
         stats = run_stats(runs)
         vstats = verifier_stats(runs, rows, first_rows)
         first_metrics = compute_metrics(first_rows, load_rules())
-        variant = "-strictcode" if args.fail_on_code_issue else ""
+        variant = "-prdrule" if args.prd_rule else ""
         tag = f"verifier{variant}_t{args.threshold}_{model.replace('/', '-')}_{args.set}"
         label = (f"C 조건: 판정 에이전트 + 검증자 (판정 {model}, 검증 {vmodel}, 임계값 {args.threshold}"
-                 f"{', 코드 불일치 시 실패' if args.fail_on_code_issue else ''}, {args.set})")
+                 f"{', PRD 규칙(코드 불일치 허용)' if args.prd_rule else ', 코드 불일치 시 실패'}, {args.set})")
     else:
         raise SystemExit(f"--mode {args.mode} 는 이후 마일스톤에서 구현합니다.")
 
