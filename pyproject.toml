@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pathfinder-agent"
+version = "0.1.0"
+description = "Pathfinder 바우처 출장비 정산 사전 점검 + 담당자 보조 에이전트 (품질경영 텀프로젝트)"
+requires-python = ">=3.11"
+dependencies = [
+    "pydantic>=2.6",
+    "pyyaml>=6",
+    "python-dotenv>=1.0",
+    "openpyxl>=3.1",
+    "litellm>=1.81,<1.100",  # 1.100+ 는 Router 상속 금지 (lec02_01 CustomRouter 패턴 유지)
+    "langfuse>=3",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+docs = ["pdfplumber", "pyhwp"]
+app = ["fastapi", "uvicorn", "streamlit", "httpx"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

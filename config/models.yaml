@@ -1,0 +1,40 @@
+# LiteLLM Router 설정 (lec02_01_litellm init_router의 model_list를 파일로 뺀 것)
+# model_name: 코드에서 부르는 별칭 / litellm_params.model: 실제 프로바이더 모델 ID
+# api_key_env: 키를 읽을 환경 변수 이름 (키 값은 여기에 쓰지 않는다)
+model_list:
+  - model_name: gpt-4o-mini
+    litellm_params: {model: gpt-4o-mini}
+    api_key_env: OPENAI_API_KEY
+  - model_name: gpt-4.1-mini
+    litellm_params: {model: gpt-4.1-mini}
+    api_key_env: OPENAI_API_KEY
+  - model_name: gpt-4o
+    litellm_params: {model: gpt-4o}
+    api_key_env: OPENAI_API_KEY
+  # lec02_03_vllm: 교내 GPU(AIR센터 Agent Hub)에 vLLM으로 띄운 OpenAI 호환 서버.
+  # 실제 정산 서류는 교외 반출이 어려우므로 운영 단계의 기본 경로가 된다.
+  # PF_VLLM_BASE (예: http://localhost:8000/v1)가 있을 때만 등록된다.
+  - model_name: local/qwen
+    litellm_params: {model: hosted_vllm/Qwen/Qwen2.5-7B-Instruct}
+    api_base_env: PF_VLLM_BASE
+    local: true
+
+fallbacks:
+  - gpt-4o-mini: [gpt-4.1-mini]
+  - gpt-4.1-mini: [gpt-4o-mini]
+  - gpt-4o: [gpt-4.1-mini]
+
+router:
+  routing_strategy: simple-shuffle
+  allowed_fails: 3
+  cooldown_time: 10
+  max_fallbacks: 2
+
+# lec08_04 ModelSelector: TaskType별 모델.
+# 판정(ORCHESTRATION)과 검증(EVALUATION)은 다른 모델을 쓴다(같은 모델의 같은 실수를 피하기 위해).
+# 환경 변수 PF_MODEL / PF_VERIFIER_MODEL 이 있으면 각각 orchestration / evaluation 모델을 덮어쓴다.
+task_models:
+  orchestration: {model: gpt-4o-mini, max_tokens: 4000}
+  evaluation:    {model: gpt-4.1-mini, max_tokens: 2000}
+  generation:    {model: gpt-4o-mini, max_tokens: 2000}
+  extraction:    {model: gpt-4o-mini, max_tokens: 2000}

@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+workspace/
+*.db
+*.sqlite
+
+# 강의 코드 원본 (유료 강의 자료, 커밋하지 않음)
+reference/

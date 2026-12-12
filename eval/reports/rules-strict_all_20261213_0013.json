@@ -1,0 +1,335 @@
+{
+  "mode": "rules",
+  "strict": true,
+  "set": "all",
+  "metrics": {
+    "전체": {
+      "n_claims": 100,
+      "verdict_accuracy": 1.0,
+      "verdict_correct": 100,
+      "confusion": {
+        "승인": {
+          "승인": 33,
+          "정정요청": 0,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 61,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 6
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 0,
+      "false_correction_rate": 0.0,
+      "false_correction_ids": [],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.06,
+      "pred_verdicts": {
+        "정정요청": 61,
+        "승인": 33,
+        "담당자확인": 6
+      },
+      "defect_set_match": 99,
+      "n_lines": 478,
+      "category_accuracy": 0.9916317991631799,
+      "line_allowed_exact": 1.0,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 26,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9629629629629629,
+          "recall": 1.0
+        },
+        "D2": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D4": {
+          "tp": 12,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.8
+        },
+        "D6": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 1.0,
+      "total_exact_rate_excl_d6": 1.0,
+      "total_abs_error_krw": 0,
+      "over_payment_krw": 0,
+      "under_payment_krw": 0
+    },
+    "기본": {
+      "n_claims": 60,
+      "verdict_accuracy": 1.0,
+      "verdict_correct": 60,
+      "confusion": {
+        "승인": {
+          "승인": 20,
+          "정정요청": 0,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 40,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 0
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 0,
+      "false_correction_rate": 0.0,
+      "false_correction_ids": [],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.0,
+      "pred_verdicts": {
+        "정정요청": 40,
+        "승인": 20
+      },
+      "defect_set_match": 60,
+      "n_lines": 294,
+      "category_accuracy": 1.0,
+      "line_allowed_exact": 1.0,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 17,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D2": {
+          "tp": 10,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 8,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D4": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 1.0,
+      "total_exact_rate_excl_d6": 1.0,
+      "total_abs_error_krw": 0,
+      "over_payment_krw": 0,
+      "under_payment_krw": 0
+    },
+    "고난도": {
+      "n_claims": 40,
+      "verdict_accuracy": 1.0,
+      "verdict_correct": 40,
+      "confusion": {
+        "승인": {
+          "승인": 13,
+          "정정요청": 0,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 0,
+          "정정요청": 21,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 6
+        }
+      },
+      "false_approvals": 0,
+      "false_approval_rate": 0.0,
+      "false_approval_ids": [],
+      "false_corrections": 0,
+      "false_correction_rate": 0.0,
+      "false_correction_ids": [],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.15,
+      "pred_verdicts": {
+        "정정요청": 21,
+        "승인": 13,
+        "담당자확인": 6
+      },
+      "defect_set_match": 39,
+      "n_lines": 184,
+      "category_accuracy": 0.9782608695652174,
+      "line_allowed_exact": 1.0,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 9,
+          "fp": 1,
+          "fn": 0,
+          "precision": 0.9,
+          "recall": 1.0
+        },
+        "D2": {
+          "tp": 7,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D3": {
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D4": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        },
+        "D5": {
+          "tp": 2,
+          "fp": 0,
+          "fn": 1,
+          "precision": 1.0,
+          "recall": 0.6666666666666666
+        },
+        "D6": {
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "precision": 1.0,
+          "recall": 1.0
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 1.0,
+      "total_exact_rate_excl_d6": 1.0,
+      "total_abs_error_krw": 0,
+      "over_payment_krw": 0,
+      "under_payment_krw": 0
+    }
+  },
+  "mismatches": [
+    {
+      "claim_id": "PF-067",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "레스토랑 (학회 동료와 저녁)",
+      "pred_category": "기타",
+      "gold_category": "식비",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청"
+    },
+    {
+      "claim_id": "PF-070",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "ESTA(비자) 발급 수수료",
+      "pred_category": "기타",
+      "gold_category": "비자수수료",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청"
+    },
+    {
+      "claim_id": "PF-079",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "학회 갈라디너 포함 등록비",
+      "pred_category": "기타",
+      "gold_category": "참가비",
+      "pred_code": "D1",
+      "gold_code": "D5",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청"
+    },
+    {
+      "claim_id": "PF-094",
+      "set": "고난도",
+      "line_no": 5,
+      "item": "기타",
+      "detail": "학회 기간 식비",
+      "pred_category": "기타",
+      "gold_category": "식비",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청"
+    }
+  ]
+}
