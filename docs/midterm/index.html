@@ -4,118 +4,118 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pathfinder 정산 에이전트 중간 점검</title>
-<meta name="claude:search" content="품질경영 텀프로젝트의 중간 점검 진행 보고 페이지입니다. 바우처 출장비 정산을 사전 점검하는 AI 에이전트의 처리 흐름, 100건 테스트셋 평가 결과, 검증자 오류 주입 실험, 결함 파레토, 마일스톤 진행 상황을 막대와 단계 그림으로 보여 줍니다. 연구 진행 보고서, 중간 발표 자료에 해당합니다.">
+<meta name="claude:search" content="품질경영 텀프로젝트의 중간 점검 진행 보고 페이지입니다. 바우처 출장비 정산 담당자를 돕는 AI 에이전트를 품질비용 관점에서 설명하고, 100건 테스트셋 평가, 검증자 오류 주입 실험, 결함 파레토, 계획서부터 완료 메일까지의 데모, 진행 상황을 짧은 문장과 막대그래프로 보여 줍니다. 중간 발표 자료, 진행 보고서에 해당합니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600&family=Noto+Serif+KR:wght@600;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,600&family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#555c69,#a3a9b4);--line:light-dark(#d9dce2,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5ea8f0);--blue-t:light-dark(#e6eef6,#14263a);--red-t:light-dark(#fbe7e8,#3a1519);--panel:light-dark(#f5f6f8,#161a21)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--red:light-dark(#c1121f,#ff5a63);--blue:light-dark(#0b4f8a,#5ea8f0);--blue-t:light-dark(#e8f0f8,#14263a);--red-t:light-dark(#fcebec,#3a1519);--panel:light-dark(#f5f6f8,#161a21);--grey:light-dark(#a3abb8,#5d6676)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2,h3{font-family:"Noto Serif KR",Georgia,serif;line-height:1.2;margin:0}
-h1{font-size:clamp(30px,4.4vw,48px);letter-spacing:-.01em}
-h2{font-size:clamp(23px,2.8vw,31px);margin-bottom:14px}
-h3{font-size:18px;margin-bottom:6px}
-p{margin:0 0 12px;max-width:68ch}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:"Noto Serif KR",Georgia,serif;line-height:1.25;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}
+h2{font-size:clamp(24px,2.8vw,32px);margin-bottom:8px}
+h3{font-size:18px;line-height:1.35;margin:0 0 6px}
+p{margin:0 0 10px;max-width:62ch}
 a{color:var(--blue)}
-.band{padding-block:clamp(28px,4vw,60px);padding-inline:max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,72px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.alt{background:var(--panel)}
 .num{font-family:Literata,Georgia,serif;font-weight:600;font-variant-numeric:tabular-nums}
 .mute{color:var(--mute)}
-.small{font-size:14px}
+.note{font-size:14px;color:var(--mute);margin-top:14px;max-width:70ch}
+.sub{font-size:18px;color:var(--mute);margin-bottom:24px}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .scroll{display:flex;gap:6px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);white-space:nowrap}
-nav a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:8px 12px;border-radius:6px}
+nav .scroll{display:flex;gap:4px;max-width:1180px;margin:0 auto;padding:6px max(5vw,16px);white-space:nowrap;overflow-x:auto}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-size:15px;padding:10px 12px;border-radius:6px}
 nav a:hover,nav a:focus-visible{background:var(--panel)}
-.scroll{overflow-x:auto}
 @media(max-width:900px){nav{position:static}}
 
-/* hero */
-.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,4vw,56px);align-items:start}
-.kicker{font-size:15px;color:var(--mute);margin-bottom:12px}
-.lead{font-size:18px;margin-top:16px}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 24px;margin-top:24px}
-.fig b{display:block;font-size:clamp(30px,3.6vw,42px);line-height:1.05}
-.fig span{font-size:14px;color:var(--mute)}
-.fig.acc b{color:var(--red)}
-@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px);align-items:center}
+.kicker{font-size:15px;color:var(--mute);margin-bottom:14px}
+.lead{font-size:19px;margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 28px;margin-top:28px}
+.fig b{display:block;font-size:clamp(32px,4vw,44px);line-height:1}
+.fig span{display:block;font-size:15px;color:var(--mute);margin-top:6px;line-height:1.45}
+.fig.hot b{color:var(--red)}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 
-/* pipeline plate */
-.plate{background:var(--panel);border-radius:10px;padding:clamp(16px,2.4vw,28px)}
-.plate h3{font-family:"Noto Sans KR",sans-serif;font-size:15px;font-weight:700;margin-bottom:14px}
-.flow{list-style:none;margin:0;padding:0;position:relative}
-.flow li{display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;position:relative;padding-bottom:16px}
+.plate{background:var(--panel);border-radius:12px;padding:clamp(18px,2.6vw,30px)}
+.plate h3{font-size:15px;color:var(--mute);font-weight:500;margin-bottom:16px}
+.flow{list-style:none;margin:0;padding:0}
+.flow li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:14px;position:relative;padding-bottom:18px}
 .flow li:last-child{padding-bottom:0}
-.flow li::before{content:"";position:absolute;left:16px;top:30px;bottom:-2px;width:3px;background:var(--blue)}
+.flow li::before{content:"";position:absolute;left:17px;top:34px;bottom:0;width:2px;background:var(--line)}
 .flow li:last-child::before{display:none}
-.dot{width:34px;height:34px;border-radius:50%;background:var(--bg);border:3px solid var(--blue);display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--blue)}
-.flow li.code .dot{border-color:var(--ink);color:var(--ink)}
-.flow li.hitl .dot{border-color:var(--red);color:var(--red);background:var(--red-t)}
-.flow strong{display:block;font-size:16px}
-.flow p{font-size:14px;color:var(--mute);margin:2px 0 0}
-.tag{display:inline-block;font-size:12px;font-weight:500;padding:1px 8px;border-radius:999px;margin-left:6px;vertical-align:2px}
-.t-llm{background:var(--blue-t);color:var(--blue)}
-.t-code{background:light-dark(#eceef1,#232831);color:var(--ink)}
-.t-hitl{background:var(--red-t);color:var(--red)}
+.dot{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;background:var(--blue-t);color:var(--blue)}
+.flow li.p .dot{background:var(--red);color:#fff}
+.flow strong{display:block;font-size:17px;line-height:1.4}
+.flow span{display:block;font-size:15px;color:var(--mute);line-height:1.5}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:18px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 
-/* columns */
-.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
-.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.5vw,32px)}
-@media(max-width:760px){.two,.three{grid-template-columns:minmax(0,1fr)}}
-.rule{border-top:2px solid var(--ink);padding-top:12px}
-.alt{background:var(--panel)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px);margin-top:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:460px){.grid4{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--bg);border-radius:10px;padding:18px;border:1px solid var(--line)}
+.card .lbl{font-size:14px;color:var(--mute)}
+.card h3{margin-top:2px}
+.card p{font-size:15px;margin:0}
+.card .ag{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-size:15px}
+.card .ag b{color:var(--blue)}
+.card.hot{border-color:var(--red)}
+.card.hot .ag b{color:var(--red)}
 
-/* bars */
-.bars{display:grid;gap:14px;margin-top:8px}
-.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:15px;margin-bottom:4px;flex-wrap:wrap}
-.track{height:14px;background:light-dark(#e9ebef,#232831);border-radius:3px;overflow:hidden;margin-bottom:4px}
-.fill{height:100%;border-radius:3px}
-.f-b{background:light-dark(#9aa3b2,#5d6676)}
-.f-c{background:var(--blue)}
-.f-p{background:light-dark(#9aa3b2,#5d6676)}
-.f-s{background:var(--red)}
-.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:6px 0 4px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+ul.pts{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+ul.pts li{padding-left:18px;position:relative;max-width:62ch}
+ul.pts li::before{content:"";position:absolute;left:0;top:.72em;width:7px;height:7px;border-radius:50%;background:var(--blue)}
+ul.pts.r li::before{background:var(--red)}
 
-/* before-after rows */
-.ba{display:grid;gap:10px;margin-top:8px}
-.ba div{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:10px}
-.ba span:last-child{text-align:right;font-size:18px}
+.bars{display:grid;gap:16px}
+.bar .lab{display:flex;justify-content:space-between;gap:12px;font-size:16px;margin-bottom:6px;flex-wrap:wrap}
+.track{height:12px;background:light-dark(#e9ebef,#232831);border-radius:6px;overflow:hidden;margin-bottom:5px}
+.fill{height:100%;border-radius:6px}
+.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:14px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+
+.ba{display:grid;gap:0}
+.ba div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:11px 0;flex-wrap:wrap}
+.ba span:last-child{font-size:19px}
 .ba em{font-style:normal;color:var(--red)}
 
-/* pareto */
-.par{display:grid;gap:10px}
-.par .row{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 5.5em;gap:12px;align-items:center;font-size:15px}
-.par .track{height:22px;margin:0}
-.par .f-d{background:var(--blue)}
-.par .row:first-child .f-d{background:var(--red)}
-.par .cum{text-align:right;color:var(--mute);font-size:14px}
+.par{display:grid;gap:12px}
+.par .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;font-size:16px}
+.par .track{height:20px;margin:0}
+.par .cum{text-align:right;color:var(--mute);font-size:15px}
 @media(max-width:520px){.par .row{grid-template-columns:minmax(0,1fr) 4.5em}.par .row .track{grid-column:1/-1;order:3}}
 
-/* demo steps */
-.demo{display:grid;gap:12px}
-.case{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:16px;border-top:1px solid var(--line);padding-top:12px}
-.case b{font-family:Literata,Georgia,serif;font-size:17px}
-.path{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}
-.path span{font-size:13px;padding:2px 9px;border-radius:4px;background:var(--blue-t);color:var(--blue)}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:900px){.cases{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cases{grid-template-columns:minmax(0,1fr)}}
+.case{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:16px}
+.case b{font-family:Literata,Georgia,serif;font-size:18px}
+.case .what{font-size:15px;margin:2px 0 10px}
+.path{display:flex;flex-wrap:wrap;gap:6px}
+.path span{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--blue-t);color:var(--blue)}
 .path span.h{background:var(--red-t);color:var(--red)}
-.case p{font-size:15px;margin:0}
+.case .res{font-size:15px;color:var(--mute);margin-top:10px}
 
-/* milestones */
-.ms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;margin-top:6px}
-.ms div{padding:10px 8px;border-top:6px solid var(--blue);font-size:14px}
-.ms div.next{border-top-color:var(--red)}
+.ms{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;margin-top:18px}
+.ms div{padding:12px 10px;border-top:5px solid var(--blue);font-size:14px;line-height:1.45;background:var(--bg);border-radius:0 0 8px 8px}
+.ms div.now{border-top-color:var(--red)}
 .ms div.todo{border-top-color:var(--line)}
-.ms b{display:block;font-family:Literata,Georgia,serif;font-size:18px}
+.ms b{display:block;font-family:Literata,Georgia,serif;font-size:19px;margin-bottom:2px}
+.ms em{display:block;font-style:normal;color:var(--mute);margin-top:4px}
 @media(max-width:900px){.ms{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:480px){.ms{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
-ul.q{padding-left:1.1em;margin:0}
-ul.q li{margin-bottom:10px;max-width:68ch}
-pre{background:var(--panel);padding:14px 16px;border-radius:8px;font-size:14px;margin:8px 0 0;overflow-x:auto}
-footer{border-top:1px solid var(--line)}
+ol.q{margin:0;padding-left:1.3em;display:grid;gap:14px}
+ol.q li{max-width:64ch}
+pre{background:var(--panel);padding:14px 16px;border-radius:8px;font-size:14px;margin:12px 0 0;overflow-x:auto}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
 <body>
@@ -123,203 +123,190 @@ footer{border-top:1px solid var(--line)}
 <header class="band">
   <div class="wrap hero">
     <div>
-      <div class="kicker">품질경영 텀프로젝트 중간 점검 · 2026년 12월 13일 기준 · 마일스톤 M5 진행 중</div>
-      <h1>검증자를 붙이자 잘못된 정정요청이 0건이 되었고, 자동 승인으로 나가는 과지급도 0원이 되었습니다</h1>
-      <p class="lead">Pathfinder 바우처 정산 100건(합성 테스트셋)에서, 계산은 코드가 하고 분류와 안내는 LLM이 하는 에이전트를 만들고 검증자와 담당자 확인 단계를 붙였습니다. 아래 숫자는 모두 gpt-4o-mini 한 모델로 낸 결과입니다.</p>
+      <div class="kicker">품질경영 텀프로젝트 중간 점검 · 2026년 12월 13일 기준</div>
+      <h1>정산 검토의 잘못된 판정을 줄이는 담당자 보조 에이전트</h1>
+      <p class="lead">계산은 코드가, 분류와 안내 문장은 LLM이, 결정은 담당자가 맡습니다. 합성 정산 100건으로 평가했습니다.</p>
       <div class="figs">
-        <div class="fig"><b class="num">99%</b><span>판정 정확도 (100건, 검증자 포함)</span></div>
-        <div class="fig acc"><b class="num">0건</b><span>잘못된 승인, 잘못된 정정요청</span></div>
-        <div class="fig"><b class="num">96/96</b><span>일부러 오염시킨 판정 중 검증자가 잡은 수 (이전 규칙은 54/96)</span></div>
-        <div class="fig"><b class="num">$0.001</b><span>건당 비용, 평균 8.2초 (사람 검토는 약 30분)</span></div>
+        <div class="fig"><b class="num">99%</b><span>판정 정확도<br>(100건, 검증자 포함)</span></div>
+        <div class="fig hot"><b class="num">0건</b><span>잘못된 승인과<br>잘못된 정정요청</span></div>
+        <div class="fig"><b class="num">96/96</b><span>일부러 오염시킨 판정을<br>검증자가 잡은 수</span></div>
+        <div class="fig"><b class="num">8초</b><span>건당 처리 시간, $0.001<br>(사람 검토는 약 30분)</span></div>
       </div>
     </div>
     <figure class="plate" aria-label="담당자 업무 여정">
-      <h3>담당자 업무 여정과 에이전트가 맡는 일</h3>
+      <h3>담당자 업무 여정 · 빨간 단계에서만 사람이 결정합니다</h3>
       <ol class="flow">
-        <li class="hitl"><span class="dot">1</span><div><strong>계획서 심사<span class="tag t-llm">요약</span><span class="tag t-code">학회 조회·예산</span><span class="tag t-hitl">담당자 승인</span></strong><p>학회 실재와 날짜, 일정, 전공 관련성, 미지원 예산을 정리해 보여 줍니다. 승인 여부는 담당자가 정하고, 승인 시 미지원 항목 정정 메일이 함께 나갑니다.</p></div></li>
-        <li class="code"><span class="dot">2</span><div><strong>보고서 접수<span class="tag t-llm">학생 질문</span></strong><p>영수증·사유서 누락, 보고서 합계 불일치를 찾고 학생에게 선택지 질문을 합니다.</p></div></li>
-        <li><span class="dot">3</span><div><strong>점검과 판정<span class="tag t-code">환율·숙박·한도</span><span class="tag t-llm">분류·결함</span></strong><p>계산은 코드가, 내역 분류와 결함 코드·안내 문구는 LLM이 맡습니다. 인정 금액과 판정은 다시 코드가 계산합니다.</p></div></li>
-        <li><span class="dot">4</span><div><strong>검증<span class="tag t-code">코드 재계산</span><span class="tag t-llm">루브릭</span></strong><p>불일치가 하나라도 있으면 재판정(최대 2회), 그래도 실패하면 담당자에게 넘깁니다.</p></div></li>
-        <li class="hitl"><span class="dot">5</span><div><strong>정정 메일 승인<span class="tag t-hitl">담당자</span></strong><p>결함이 있으면 보완 메일 초안을 담당자가 승인해야 발송함에 들어갑니다. 재제출이 오면 지난번 지적사항이 고쳐졌는지 함께 보여 줍니다.</p></div></li>
-        <li class="hitl"><span class="dot">6</span><div><strong>최종 환급 확정과 완료 안내<span class="tag t-hitl">담당자</span></strong><p>항목별 결제일·환율·원화·증빙·인정액과 최종 환급액을 원 단위로 보고하고, 확정되면 입금 예정 금액을 알리는 메일을 씁니다.</p></div></li>
+        <li><span class="dot">1</span><div><strong>계획서 요약</strong><span>학회 조회, 일정, 전공 관련성, 미지원 예산</span></div></li>
+        <li class="p"><span class="dot">2</span><div><strong>계획서 심사</strong><span>담당자가 승인·보류·반려, 승인 시 정정 메일</span></div></li>
+        <li><span class="dot">3</span><div><strong>보고서 점검</strong><span>서류 누락 질문, 환율·숙박 계산, 항목 분류, 결함 판정</span></div></li>
+        <li><span class="dot">4</span><div><strong>검증과 재판정</strong><span>코드 재계산과 다르면 다시 판정, 두 번 실패하면 담당자에게</span></div></li>
+        <li class="p"><span class="dot">5</span><div><strong>정정 메일 승인</strong><span>결함이 있으면 보완 메일 초안, 재제출 시 해결 여부 표시</span></div></li>
+        <li class="p"><span class="dot">6</span><div><strong>환급액 확정과 완료 안내</strong><span>항목별 근거와 최종 환급액 보고, 입금 예정 메일</span></div></li>
       </ol>
     </figure>
   </div>
 </header>
 
 <nav aria-label="섹션"><div class="scroll">
-  <a href="#quality">품질 정의</a><a href="#results">평가 결과</a><a href="#verifier">검증자 효과</a><a href="#pareto">결함 파레토</a><a href="#demo">HITL 데모</a><a href="#progress">진행 현황</a><a href="#ask">여쭙고 싶은 점</a>
+  <a href="#why">품질 관점</a><a href="#results">평가 결과</a><a href="#verifier">검증자</a><a href="#pareto">결함 원인</a><a href="#demo">데모</a><a href="#progress">진행 상황</a><a href="#ask">여쭙고 싶은 점</a>
 </div></nav>
 
-<section class="band" id="quality">
+<section class="band alt" id="why">
   <div class="wrap">
-    <h2>품질을 신청 품질과 검토 품질로 나눠서 잽니다</h2>
-    <p>교수님 피드백대로 에이전트 자체보다 "품질관리가 얼마나 나아졌는가"를 보려고, 학생이 낸 서류의 품질과 판정의 품질을 따로 정의했습니다.</p>
-    <div class="three" style="margin-top:20px">
-      <div class="rule"><h3>신청 품질</h3><p class="small">1차 통과율(정정 없이 승인된 비율), 건당 결함 수, 결함 코드별 빈도. 테스트셋 기준 1차 통과율은 33%(100건 중 승인 33건)입니다.</p></div>
-      <div class="rule"><h3>검토 품질</h3><p class="small">잘못된 승인(2종 오류, 과지급), 잘못된 정정요청(1종 오류, 재작업), 결함 코드 정밀도·재현율, 인정 금액 오차, 근거 조항 인용 정확도, 담당자확인 비율.</p></div>
-      <div class="rule"><h3>품질 손실</h3><p class="small">시간 손실 = 담당자 검토 시간 + 정정 횟수 × 담당자 정정 처리 15분(메일 작성·재검토), 금액 손실 = 과지급 + 과소지급. 잘못된 승인은 환수 처리 60분을 더합니다. 분 단위 값은 가정값이며 M6에서 환산합니다.</p></div>
+    <h2>정산 검토를 품질비용으로 보면 에이전트가 줄이는 곳이 보입니다</h2>
+    <p class="sub">학생지원팀 인터뷰 기준: 검토 1건에 약 30분, 정정 요청은 건당 1~2회입니다.</p>
+    <div class="grid4">
+      <div class="card"><div class="lbl">예방 비용</div><h3>계획서 단계 안내</h3><p>미지원 항목을 활동 전에 알려 줍니다.</p><div class="ag"><b>에이전트</b> 계획서 승인 때 정정 메일 초안</div></div>
+      <div class="card"><div class="lbl">평가 비용</div><h3>담당자 검토 30분</h3><p>영수증마다 환율을 찾고 일정을 대조합니다.</p><div class="ag"><b>에이전트</b> 계산과 근거를 미리 정리</div></div>
+      <div class="card"><div class="lbl">내부 실패 비용</div><h3>정정 1~2회</h3><p>메일 작성과 재검토가 반복됩니다.</p><div class="ag"><b>에이전트</b> 메일 초안, 재제출 해결 여부 표시</div></div>
+      <div class="card hot"><div class="lbl">외부 실패 비용</div><h3>잘못된 승인</h3><p>과지급과 사후 환수로 이어집니다.</p><div class="ag"><b>에이전트</b> 검증자, 모든 승인은 담당자 확정</div></div>
     </div>
-    <p class="small mute" style="margin-top:16px">비대칭 원칙: 잘못된 승인이 잘못된 정정요청보다 손실이 크므로, 애매하면 승인하지 않고 담당자확인으로 올립니다.</p>
+    <p class="note">손실은 담당자 시간과 금액만 셉니다(학생 수정 시간 제외). 정정 1회 15분, 환수 처리 60분은 가정값이며 M6에서 환산합니다.</p>
   </div>
 </section>
 
-<section class="band alt" id="results">
+<section class="band" id="results">
   <div class="wrap">
-    <h2>100건 평가: 기본 60건은 모두 맞혔고, 고난도 40건에서 검증자가 차이를 만들었습니다</h2>
-    <div class="two" style="margin-top:12px">
+    <h2>기본 60건은 모두 맞혔고, 고난도 40건에서 검증자가 차이를 만들었습니다</h2>
+    <div class="grid2">
       <div>
         <h3>조건별 판정 정확도</h3>
-        <div class="bars" id="acc"></div>
-        <p class="small mute" style="margin-top:12px">rules 모드는 LLM 없이 규칙 코드만 돌린 것입니다. 정답이 같은 규칙으로 만들어졌으므로 100%는 도구 계산이 맞다는 확인이지 에이전트 성능이 아닙니다. 에이전트의 몫은 정형화되지 않은 실제 문서와 자유 서술 내역이며, M5에서 PDF·HWP 문서로 확인합니다. LLM 단독 71.7%는 이전 프로토타입 실험 값이고, 같은 테스트셋에서는 M6에서 다시 잽니다.</p>
+        <div class="bars" id="acc" style="margin-top:14px"></div>
+        <p class="note">rules 모드 100%는 정답이 같은 규칙으로 만들어졌기 때문입니다. 계산 도구가 맞다는 확인이지 에이전트 성능이 아닙니다. LLM 단독은 이전 실험 값입니다.</p>
       </div>
       <div>
-        <h3>같은 실행에서 첫 판정과 검증 후 최종 판정 비교</h3>
-        <div class="ba">
-          <div><span>판정 정확도</span><span class="num">99% → 99%</span></div>
+        <h3>같은 실행에서 검증 전과 후</h3>
+        <div class="ba" style="margin-top:6px">
           <div><span>잘못된 승인</span><span class="num">0 → 0건</span></div>
           <div><span>잘못된 정정요청</span><span class="num">1 → <em>0건</em></span></div>
-          <div><span>인정 총액 정확 일치</span><span class="num">96% → <em>99%</em></span></div>
+          <div><span>인정 총액 정확 일치</span><span class="num">96 → <em>99%</em></span></div>
           <div><span>과지급액</span><span class="num">186,118 → <em>38,770원</em></span></div>
-          <div><span>담당자확인 비율</span><span class="num">6% → 7%</span></div>
+          <div><span>담당자에게 넘긴 비율</span><span class="num">6 → 7%</span></div>
         </div>
-        <p class="small mute" style="margin-top:12px">첫 판정이 틀린 5건을 검증자가 모두 실패 처리했고, 재판정으로 4건이 고쳐졌습니다. 남은 1건(PF-063, 간사이공항-호텔 택시)은 재판정 후에도 실패해 담당자확인으로 넘어갔습니다. 남은 과지급 38,770원은 이 건의 금액이라 자동으로 지급되지 않습니다. 근거 조항 인용 정확도는 100%입니다.</p>
+        <p class="note">남은 38,770원은 담당자에게 넘어간 PF-063(공항-호텔 택시) 건이라 자동으로 지급되지 않습니다.</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="verifier">
+<section class="band alt" id="verifier">
   <div class="wrap">
-    <h2>검증 통과 기준을 "점수 0.7 이상"에서 "코드 불일치 0건"으로 바꿨습니다</h2>
-    <div class="two">
+    <h2>검증 기준을 "점수 0.7 이상"에서 "코드 불일치 0건"으로 바꿨습니다</h2>
+    <div class="grid2">
       <div>
-        <p>처음 설계는 점수 = 0.7 × 코드 검증 + 0.3 × LLM 루브릭, 0.7 이상이면 통과였습니다. 실제로 돌려 보니 항목 하나만 틀린 판정이 0.8~0.9점으로 통과해, 틀린 6건이 하나도 재판정되지 않았습니다.</p>
-        <p>그래서 정답 판정을 일부러 오염시킨 뒤 검증자가 잡는지 쟀습니다. 이전 규칙은 승인으로 바뀐 건은 하드 실패로 잡았지만, 정정요청 안에서 결함 코드나 분류가 틀린 건은 많이 놓쳤습니다. 놓친 건의 과지급 합은 1,821,552원이었습니다.</p>
-        <p>코드 재계산에서 불일치가 하나라도 있으면 실패로 처리하자 96건을 모두 잡았고, 정답 판정 62건을 틀렸다고 잘못 잡은 경우는 두 규칙 모두 0건이었습니다.</p>
-        <p class="small mute">LLM 루브릭 점수는 정답 판정 평균 0.931, 오염 판정 0.77~0.81로 차이가 작아 판별력이 약했습니다. 판정과 검증이 같은 모델(gpt-4o-mini)이라는 점도 한계입니다.</p>
+        <ul class="pts">
+          <li>처음 기준에서는 항목 하나가 틀려도 0.8~0.9점이 나와 틀린 6건이 모두 통과했습니다.</li>
+          <li>정답 판정을 일부러 오염시켜 보니, 처음 기준은 96건 중 54건만 잡았고 놓친 건의 과지급이 1,821,552원이었습니다.</li>
+          <li>코드 재계산과 하나라도 다르면 실패로 바꾸자 96건을 모두 잡았습니다. 정답을 틀렸다고 잘못 잡은 경우는 0건이었습니다.</li>
+        </ul>
+        <p class="note">LLM 루브릭 점수는 정답 0.93, 오염 0.77~0.81로 차이가 작았습니다. 판정과 검증이 같은 모델(gpt-4o-mini)이라는 한계도 있습니다.</p>
       </div>
       <div>
-        <h3>오류 유형별 적발 수</h3>
-        <div class="legend"><span><i class="sw" style="background:light-dark(#9aa3b2,#5d6676)"></i>이전 규칙 (점수·하드 실패)</span><span><i class="sw" style="background:var(--red)"></i>현재 규칙 (코드 불일치 시 실패)</span></div>
+        <div class="legend"><span><i class="sw" style="background:var(--grey)"></i>처음 기준</span><span><i class="sw" style="background:var(--red)"></i>바꾼 기준</span></div>
         <div class="bars" id="inj"></div>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band alt" id="pareto">
+<section class="band" id="pareto">
   <div class="wrap">
-    <h2>결함의 3분의 1은 지원하지 않는 항목(D1)이고, 양식이 그 원인 중 하나입니다</h2>
-    <div class="two">
+    <h2>결함의 3분의 1은 지원하지 않는 항목이고, 양식이 원인 중 하나입니다</h2>
+    <div class="grid2">
       <div>
-        <h3>테스트셋 항목 단위 결함 78건</h3>
-        <div class="par" id="par"></div>
-        <p class="small mute" style="margin-top:12px">오른쪽 숫자는 누적 비율입니다. 테스트셋은 결함을 설계해 만든 합성 데이터라 실제 빈도와 다를 수 있습니다. 실제 순서는 운영 데이터로 다시 그립니다.</p>
+        <h3>테스트셋 항목 결함 78건 (오른쪽은 누적 비율)</h3>
+        <div class="par" id="par" style="margin-top:14px"></div>
+        <p class="note">합성 테스트셋의 설계 빈도입니다. 실제 순서는 운영 데이터로 다시 그립니다.</p>
       </div>
       <div>
         <h3>개선안 가설</h3>
-        <p>학생지원팀 인터뷰에서 가장 흔한 오류가 해외 식비 청구였고, 보고서 양식에 식비·현지교통비 칸이, 계획서 양식에 기타 칸이 있어 미지원 항목이 계속 들어온다고 했습니다. POVIS 입력 화면의 항목 제한(poka-yoke)이 양식에서 무력해지는 셈입니다.</p>
-        <p>그래서 보고서 양식에서 해당 칸을 빼거나 "지원 불가"로 표시하고, 계획서 단계에서 미지원 항목을 미리 안내(shift-left)하는 안을 제안할 계획입니다. 두 번째인 개인 일정 숙박(D2)은 인정 기간(학회 전날 밤부터 마지막 날 밤까지)을 날짜로 자동 계산해 보여 주는 안내로 줄일 수 있다고 봅니다.</p>
-        <p class="small mute">공휴일 결제 환율과 2인 1실 분담은 규칙이 없어 D6(담당자확인)으로 넘기고 있습니다. 규칙 확정을 학생지원팀에 요청할 항목입니다.</p>
+        <ul class="pts" style="margin-top:12px">
+          <li>보고서 양식의 식비·현지교통비 칸, 계획서의 기타 칸 때문에 미지원 항목이 계속 들어옵니다. 칸을 빼거나 "지원 불가"로 표시합니다.</li>
+          <li>계획서 단계에서 미지원 항목을 미리 알려 줍니다(shift-left).</li>
+          <li>숙박 인정 기간(학회 전날 밤~마지막 날 밤)을 날짜로 계산해 보여 줍니다.</li>
+          <li>공휴일 환율과 2인 1실 분담은 규칙이 없어 담당자에게 넘깁니다. 규칙 확정을 요청할 항목입니다.</li>
+        </ul>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="demo">
+<section class="band alt" id="demo">
   <div class="wrap">
-    <h2>계획서부터 완료 메일까지, 담당자가 결정하는 지점에서만 멈춥니다</h2>
-    <p>합성 계획서 5건과 테스트셋 정산 6건, 재제출 1건으로 흐름 전체를 돌렸습니다. 모든 학생 메일은 담당자가 승인해야 발송함에 들어가고, 실제 발송과 POVIS 처리는 하지 않습니다. 멈춘 실행은 SQLite에 저장된 상태를 새로 불러와 재개하므로, 다른 화면이나 API에서 담당자가 응답하는 상황을 그대로 흉내 냅니다.</p>
-    <div class="demo" id="cases" style="margin-top:16px"></div>
-    <p class="small mute" style="margin-top:14px">저장 결과: 계획서 심사 결정 5건, 정산 담당자 결정 7건(초안 그대로 승인 4건), 발송함 메일 8건(계획서 정정 1, 정산 보완 4, 완료 안내 3). 계획서 요약은 건당 약 $0.0005입니다. 학회 목록은 테스트셋 학회가 모두 가상이라 웹 검색 대신 가상 목록을 씁니다. 실행 명령은 아래와 같습니다.</p>
-    <pre><code>python scripts/run_demo.py                # 정해 둔 학생·담당자 응답으로 자동 진행
+    <h2>계획서부터 완료 메일까지 돌려 봤습니다</h2>
+    <p class="sub">합성 계획서 5건, 정산 6건, 재제출 1건. 학생 메일 8건이 모두 담당자 승인을 거쳐 발송함에 들어갔습니다.</p>
+    <div class="cases" id="cases"></div>
+    <p class="note">학회 조회는 웹 검색 대신 가상 학회 목록을 씁니다. 테스트셋 학회가 모두 가상이라 웹에서는 찾을 수 없기 때문입니다. 메일은 실제로 보내지 않습니다.</p>
+    <pre><code>python scripts/run_demo.py                # 정해 둔 응답으로 자동 진행
 python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 입력</code></pre>
   </div>
 </section>
 
-<section class="band alt" id="progress">
+<section class="band" id="progress">
   <div class="wrap">
-    <h2>M4까지 마쳤고, M5는 계획서 심사 보조와 메일 흐름까지 왔습니다</h2>
+    <h2>M4까지 마쳤고 M5를 진행하고 있습니다</h2>
     <div class="ms" id="ms"></div>
-    <div class="two" style="margin-top:24px">
+    <div class="grid2">
       <div>
         <h3>강의 패턴 반영</h3>
-        <p class="small">BaseAgent·BaseTool·ToolResult(Part 5 Ch04), 평가자 루프와 CriterionScore 루브릭(Ch05, Ch08), 오케스트레이터와 HITLData 중단·재개(Ch06), AskUserQuestion(Ch07), LiteLLM 라우터와 Langfuse 트레이싱(Ch02), ModelSelector(Ch08), SQLite 메모리와 SQL 도구(Part 4 Ch02)를 구조 그대로 따랐습니다. GraphRAG는 규칙이 6개 조항 수준이라 쓰지 않았습니다.</p>
+        <ul class="pts">
+          <li>BaseAgent·BaseTool, 평가자 루프, 오케스트레이터와 HITL, AskUserQuestion (Part 5)</li>
+          <li>LiteLLM 라우터, Langfuse 트레이싱, 모델 선택기 (Part 5)</li>
+          <li>SQLite 메모리와 SQL 도구 (Part 4). GraphRAG는 규칙이 6개 조항뿐이라 쓰지 않았습니다.</li>
+        </ul>
       </div>
       <div>
-        <h3>구조를 다시 본 결과</h3>
-        <p class="small">담당자 업무를 여정대로 나열해 보니, 에이전트가 맡을 수 있는 일은 계획서 정리, 서류 대조, 환율·숙박 계산, 분류, 메일 초안, 재제출 재점검이고, 사람에게 남는 일은 계획서 심사, 최종 환급 결정, 규칙이 없는 건, 증빙의 진위 판단, POVIS 처리였습니다. 그래서 학생 메일은 모두 담당자 승인 후 발송하고, 승인 건도 최종 환급 보고로 확정받도록 바꿨습니다. LLM이 날짜 비교 같은 사실을 틀리게 쓰는 경우가 있어 확인 사항과 메일 속 숫자는 코드가 만듭니다.</p>
-        <p class="small">저장소: <a href="https://github.com/seonyeongmonkey/postech-pathfinder-agent">github.com/seonyeongmonkey/postech-pathfinder-agent</a> · 테스트 41개 통과</p>
+        <h3>만들면서 배운 점</h3>
+        <ul class="pts r">
+          <li>LLM이 날짜 비교 같은 사실을 틀리게 썼습니다. 확인 사항과 메일 속 숫자는 코드가 만듭니다.</li>
+          <li>합성 테스트셋에서는 규칙 코드만으로 100%가 나옵니다. 에이전트의 몫은 자유 서술, 실제 문서, 계획서 요약처럼 규칙으로 안 되는 부분이라 이를 따로 평가해야 합니다.</li>
+        </ul>
+        <p class="note">저장소: <a href="https://github.com/seonyeongmonkey/postech-pathfinder-agent">github.com/seonyeongmonkey/postech-pathfinder-agent</a> · 테스트 43개 통과</p>
       </div>
     </div>
   </div>
 </section>
 
-<section class="band" id="ask">
+<section class="band alt" id="ask">
   <div class="wrap">
     <h2>여쭙고 싶은 점</h2>
-    <ul class="q">
-      <li><b>검증 모델 분리.</b> 같은 실수를 피하려고 검증자는 판정과 다른 모델을 쓰도록 설계했지만, 지금 API 키로는 gpt-4o-mini만 쓸 수 있습니다. 다른 모델 사용 권한을 받을 수 있을지 여쭙고 싶습니다.</li>
-      <li><b>검증 기준.</b> LLM 루브릭이 오염 판정을 잘 구분하지 못해, 검증의 중심을 코드 재계산에 두었습니다. 이 방향이 평가 기준에 맞는지 의견을 듣고 싶습니다.</li>
-      <li><b>손실 가정값.</b> 정정 1회에 담당자 15분, 환수 처리 60분은 가정값입니다(담당자 보조 도구라 학생 시간은 손실에서 뺐습니다). 인터뷰 추가 없이 보고서에 가정으로 밝히고 민감도 분석으로 보완해도 될지 여쭙니다.</li>
-      <li><b>검증 범위.</b> 테스트셋이 규칙으로 만든 정답이라 rules 모드가 100%입니다. 에이전트의 효과를 보이려면 합성 PDF·HWP 문서 기반 평가를 얼마나 늘려야 할지 조언을 구합니다.</li>
-    </ul>
+    <ol class="q">
+      <li><b>평가 설계.</b> 규칙으로 만든 테스트셋에서는 규칙 코드가 100%입니다. 에이전트 효과를 보이려면 자유 서술 내역과 PDF 영수증처럼 규칙으로 안 되는 평가 세트를 만들려 합니다. 이 방향이 맞을까요?</li>
+      <li><b>검증 모델.</b> 지금 API 키로는 gpt-4o-mini만 쓸 수 있어 판정과 검증이 같은 모델입니다. 다른 모델 권한을 받을 수 있을까요?</li>
+      <li><b>손실 가정값.</b> 정정 1회 15분, 환수 60분을 가정으로 밝히고 민감도 분석으로 보완해도 될까요?</li>
+    </ol>
   </div>
 </section>
 
 <footer class="band">
-  <div class="wrap small mute">
-    <p>데이터는 모두 합성 데이터이며 환율은 가상값입니다. 실제 학생 서류는 쓰지 않았고 외부로 보내지 않았습니다. 최종 결정은 항상 담당자가 합니다.</p>
-  </div>
+  <div class="wrap">합성 데이터와 가상 환율만 썼고, 실제 학생 서류는 쓰지 않았습니다. 최종 결정은 항상 담당자가 합니다.</div>
 </footer>
 
 <script>
 {
-const acc=[
-  ["rules 모드 (코드만)",100,"f-b"],
-  ["B 에이전트 (검증자 없음)",99,"f-b"],
-  ["C 에이전트 + 검증자",99,"f-c"],
-  ["A LLM 단독 (이전 실험)",71.7,"f-b"]
-];
-document.getElementById("acc").innerHTML=acc.map(([l,v,c])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${v}%</span></div><div class="track"><div class="fill ${c}" style="width:${v}%"></div></div></div>`).join("");
+const acc=[["rules 모드 (코드만)",100,"var(--grey)"],["에이전트, 검증자 없음",99,"var(--grey)"],["에이전트 + 검증자",99,"var(--blue)"],["LLM 단독 (이전 실험)",71.7,"var(--grey)"]];
+document.getElementById("acc").innerHTML=acc.map(([l,v,c])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${v}%</span></div><div class="track"><div class="fill" style="width:${v}%;background:${c}"></div></div></div>`).join("");
 
-const inj=[
-  ["결함 코드 삭제",19,25,25],
-  ["승인으로 바꾸기",24,25,25],
-  ["미지원 항목을 지원으로 분류",11,21,21],
-  ["지원 항목을 미지원으로 분류",0,25,25]
-];
-document.getElementById("inj").innerHTML=inj.map(([l,p,s,n])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${p}/${n} → ${s}/${n}</span></div><div class="track"><div class="fill f-p" style="width:${p/n*100}%"></div></div><div class="track"><div class="fill f-s" style="width:${s/n*100}%"></div></div></div>`).join("");
+const inj=[["결함 코드 삭제",19,25,25],["승인으로 바꾸기",24,25,25],["미지원을 지원으로",11,21,21],["지원을 미지원으로",0,25,25]];
+document.getElementById("inj").innerHTML=inj.map(([l,p,s,n])=>`<div class="bar"><div class="lab"><span>${l}</span><span class="num">${p} → ${s} / ${n}</span></div><div class="track"><div class="fill" style="width:${p/n*100}%;background:var(--grey)"></div></div><div class="track"><div class="fill" style="width:${s/n*100}%;background:var(--red)"></div></div></div>`).join("");
 
-const par=[["D1 미지원 항목",26],["D2 개인 일정 숙박",17],["D3 증빙 누락",12],["D4 금액·환율",12],["D6 규칙 미정",6],["D5 중복",5]];
+const par=[["미지원 항목 D1",26],["개인 일정 숙박 D2",17],["증빙 누락 D3",12],["금액·환율 D4",12],["규칙 미정 D6",6],["중복 D5",5]];
 const tot=par.reduce((a,[,n])=>a+n,0);let cum=0;
-document.getElementById("par").innerHTML=par.map(([l,n])=>{cum+=n;return `<div class="row"><span>${l}</span><div class="track"><div class="fill f-d" style="width:${n/par[0][1]*100}%"></div></div><span class="cum"><b class="num">${n}</b> · ${Math.round(cum/tot*100)}%</span></div>`}).join("");
+document.getElementById("par").innerHTML=par.map(([l,n],i)=>{cum+=n;return `<div class="row"><span>${l}</span><div class="track"><div class="fill" style="width:${n/par[0][1]*100}%;background:${i?"var(--blue)":"var(--red)"}"></div></div><span class="cum"><b class="num">${n}</b> · ${Math.round(cum/tot*100)}%</span></div>`}).join("");
 
+const H=s=>/심사|승인|확정|결정|질문/.test(s);
 const cases=[
-  ["PL-025",["계획서 요약","담당자 승인","정정 메일"],"계획서 예산의 시애틀 지하철(교통비 칸)과 현지 식비(기타 칸)를 미지원으로 분류했습니다. 승인과 함께 정정 메일이 발송함에 들어갔습니다."],
-  ["PL-201",["계획서 요약","담당자 보류"],"생명과학과 학생, 학회 날짜가 조회 결과와 다르고 전공 관련성은 확인 필요로 표시했습니다. 담당자가 보류했습니다."],
-  ["PL-202",["계획서 요약","담당자 반려"],"학회를 찾지 못했고 예산이 한도를 넘는다고 표시했습니다. 담당자가 반려했습니다."],
-  ["PF-015",["접수","판정","검증","최종 환급 확정","완료 메일"],"결함이 없어 최종 환급 보고(엔화 결제는 결제일 환율 계산 포함)를 올렸고, 담당자 확정 후 1,109,940원 입금 예정 메일을 썼습니다."],
-  ["PF-016",["접수","판정","검증","정정 메일 승인"],"개인 일정 숙박(D2). 메일에 인정 범위(체크인 11-13~체크아웃 11-17), 6박 중 4박, 인정 금액을 코드 계산값으로 넣었습니다."],
-  ["PF-025",["접수","판정","검증","정정 메일 승인","재제출","최종 환급 확정","완료 메일"],"현지 식비(D1). 담당자가 문구를 고쳐 메일을 다시 승인했고, 식비를 뺀 재제출에서 지난번 지적 2건이 삭제됐음을 보여 준 뒤 완료 메일까지 갔습니다."],
-  ["PF-001",["접수","학생 질문","판정","검증","정정 메일 승인"],"숙박 영수증이 없어 접수 단계에서 학생에게 질문했고, 증빙 누락(D3)으로 보완 메일을 보냈습니다."],
-  ["PF-085",["접수","판정","검증","담당자 결정","메일 승인"],"2인 1실(D6). 담당자가 정정요청으로 정했고, 그 결정이 사례 메모리에 저장됐습니다."],
-  ["PF-086",["접수","판정","검증","담당자 결정","메일 승인"],"같은 2인 1실 건. 판정 에이전트가 앞 건의 담당자 결정을 사례로 찾아 참고했고, 담당자는 승인했습니다."]
+  ["PL-025","계획서에 현지 식비와 시애틀 지하철",["요약","심사 승인","정정 메일"],"승인과 함께 미지원 항목 정정 메일"],
+  ["PL-201","생명과학과, 학회 날짜 불일치",["요약","심사 보류"],"날짜 불일치와 전공 관련성 '확인 필요' 표시"],
+  ["PF-015","결함 없는 정산",["점검","검증","환급 확정","완료 메일"],"엔화 결제일 환율 계산 포함 보고, 1,109,940원 입금 예정 메일"],
+  ["PF-016","학회 앞뒤 개인 일정 숙박",["점검","검증","메일 승인"],"메일에 6박 중 4박 인정과 인정 금액을 코드 값으로 표시"],
+  ["PF-025","현지 식비 청구 후 재제출",["점검","메일 승인","재제출","환급 확정","완료 메일"],"재제출에서 지난번 지적 2건이 삭제됐음을 보여 주고 완료"],
+  ["PF-086","2인 1실, 규칙 없음",["점검","담당자 결정","메일 승인"],"앞 건 PF-085의 담당자 결정을 사례로 찾아 참고"]
 ];
-document.getElementById("cases").innerHTML=cases.map(([id,p,t])=>`<div class="case"><b>${id}</b><div><div class="path">${p.map(s=>`<span class="${/담당자|승인|확정|학생 질문/.test(s)?"h":""}">${s}</span>`).join("")}</div><p>${t}</p></div></div>`).join("");
+document.getElementById("cases").innerHTML=cases.map(([id,w,p,r])=>`<div class="case"><b>${id}</b><div class="what">${w}</div><div class="path">${p.map(s=>`<span class="${H(s)?"h":""}">${s}</span>`).join("")}</div><div class="res">${r}</div></div>`).join("");
 
-const ms=[
-  ["M0","환경, LLM 라우터, 트레이싱",""],
-  ["M1","도메인과 계산 도구, rules 모드",""],
-  ["M2","판정 에이전트, B 조건",""],
-  ["M3","검증자, 재판정, 오류 주입",""],
-  ["M4","오케스트레이터, HITL, 메모리",""],
-  ["M5","계획서 심사 보조, 메일 흐름 완료 · 문서 파싱, 리포트 문장 남음","next"],
-  ["M6","A~D 비교, 손실, 파레토, p-chart","todo"],
-  ["M7","API와 담당자 화면 (선택)","todo"]
-];
-document.getElementById("ms").innerHTML=ms.map(([k,t,c])=>`<div class="${c}"><b>${k}</b>${t}<br><span class="mute">${c==="next"?"진행 중":c==="todo"?"예정":"완료"}</span></div>`).join("");
+const ms=[["M0","환경, LLM 라우터",""],["M1","계산 도구, 규칙 판정",""],["M2","판정 에이전트",""],["M3","검증자, 오류 주입",""],["M4","오케스트레이터, HITL",""],["M5","계획서 심사, 메일 흐름","now"],["M6","조건 비교, 품질 손실","todo"],["M7","API, 담당자 화면","todo"]];
+document.getElementById("ms").innerHTML=ms.map(([k,t,c])=>`<div class="${c}"><b>${k}</b>${t}<em>${c==="now"?"진행 중":c==="todo"?"예정":"완료"}</em></div>`).join("");
 }
 </script>
 </body>
