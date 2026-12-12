@@ -19,6 +19,9 @@ class Rules:
         self.holidays: set[date] = {date.fromisoformat(str(d)) for d in data.get("holidays", [])}
         self.undecided_note_keywords: list[str] = list(data.get("undecided_note_keywords", []))
         self.domestic_transport_keywords: list[str] = list(data["domestic_transport_keywords"])
+        self.local_transport_override_keywords: list[str] = list(
+            data.get("local_transport_override_keywords", [])
+        )
         self.item_aliases: dict[str, str] = dict(data.get("item_aliases", {}))
         self.transport_columns: list[str] = list(data.get("transport_columns", []))
         self.detail_keywords: list[tuple[str, list[str]]] = [

@@ -113,9 +113,12 @@ def run_stats(runs: list[dict]) -> dict:
     cost = [r["usage"].get("cost_usd", 0.0) for r in runs]
     calls = [r["usage"].get("llm_calls", 0) for r in runs]
     tools: dict[str, int] = {}
+    models: dict[str, int] = {}
     for r in runs:
         for t in r["tool_trace"]:
             tools[t] = tools.get(t, 0) + 1
+        for m, n in r["usage"].get("models", {}).items():
+            models[m] = models.get(m, 0) + n
     return {
         "n": len(runs),
         "errors": [{"claim_id": r["claim_id"], "error": r["error"]} for r in runs if r["error"]],
@@ -127,6 +130,7 @@ def run_stats(runs: list[dict]) -> dict:
         "prompt_tokens": sum(r["usage"].get("prompt_tokens", 0) for r in runs),
         "completion_tokens": sum(r["usage"].get("completion_tokens", 0) for r in runs),
         "tool_calls": tools,
+        "actual_models": models,
     }
 
 
@@ -143,6 +147,7 @@ def render_md(title: str, by_set: dict[str, dict], mismatches: list[dict], stats
             f"- 건당 비용: ${stats['cost_usd_per_claim']:.5f} (총 ${stats['cost_usd_total']:.4f})",
             f"- 지연: 평균 {stats['latency_s_mean']:.1f}초, p95 {stats['latency_s_p95']:.1f}초",
             f"- LLM 호출: 건당 평균 {stats['llm_calls_mean']:.2f}회, 토큰 입력 {stats['prompt_tokens']:,} / 출력 {stats['completion_tokens']:,}",
+            f"- 실제 응답 모델(LLM 호출 수): {stats['actual_models']}",
             f"- 도구 호출: {stats['tool_calls']}",
             f"- 판정 실패(담당자확인으로 넘김): {len(stats['errors'])}건 {stats['errors'] or ''}",
             "",

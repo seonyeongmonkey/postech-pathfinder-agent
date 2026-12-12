@@ -72,6 +72,9 @@ def render_claim(claim: Claim, calcs: dict[int, LineCalc]) -> str:
         f"일정 변경 {'Y' if claim.schedule_changed else 'N'}, 사유서 첨부 {reason}",
         "",
     ]
+    by_receipt: dict[str, list[int]] = {}
+    for line in claim.lines:
+        by_receipt.setdefault(line.receipt_no, []).append(line.line_no)
     for line in claim.lines:
         c = calcs[line.line_no]
         out.append(
@@ -86,11 +89,22 @@ def render_claim(claim: Claim, calcs: dict[int, LineCalc]) -> str:
         else:
             unit = f"/{c.fx_unit}" if c.fx_unit != 1 else ""
             fx = f"환율 적용일 {_d(c.fx_date)} 매매기준율 {c.fx_rate}{unit} → 계산 {c.correct_krw:,}원"
-        match = "-" if c.correct_krw is None else ("일치" if c.correct_krw == line.claimed_krw else "불일치")
-        out.append(
-            f"   {fx} (신청 금액과 {match}) | 중복 영수증 {'Y' if c.duplicate else 'N'} | "
-            f"환율 적용일 공휴일 {'Y' if c.holiday else 'N'}"
-        )
+        if c.prorated_krw is not None:
+            # 숙박 초과 박이 있으면 비교 대상은 비례 금액이다. 전체 금액과의 비교는 보여 주지 않는다.
+            match = "숙박 초과 박이 있어 신청 금액은 아래 비례 금액과 비교"
+        elif c.correct_krw is None:
+            match = "-"
+        else:
+            match = "신청 금액과 " + ("일치" if c.correct_krw == line.claimed_krw else "불일치")
+        same = by_receipt[line.receipt_no]
+        if len(same) == 1:
+            dup = "중복 영수증 N"
+        elif c.duplicate:
+            dup = f"중복 영수증 Y (같은 영수증이 #{same[0]}에 먼저 있음, 이 항목이 중복)"
+        else:
+            others = ", ".join(f"#{n}" for n in same if n != line.line_no)
+            dup = f"중복 영수증 N (같은 영수증이 {others}에도 있으나 이 항목이 첫 청구라 정상)"
+        out.append(f"   {fx} ({match}) | {dup} | 환율 적용일 공휴일 {'Y' if c.holiday else 'N'}")
         if c.nights_total is not None:
             pr = ""
             if c.prorated_krw is not None:

@@ -16,6 +16,9 @@ def test_column_name_is_not_trusted_for_transport():
     assert checks.classify_item("국내교통비", "뉴욕 지하철 7일권")[0] == "현지교통비"
     assert checks.classify_item("교통비", "간사이공항-호텔 택시")[0] == "현지교통비"
     assert checks.classify_item("현지교통비", "포항-인천공항 리무진 버스 왕복")[0] == "국내교통비"
+    # PF-R1: 도착지 택시는 국내 지명이 있어도 현지교통비
+    assert checks.classify_item("국내교통비", "제주공항-숙소 택시")[0] == "현지교통비"
+    assert checks.classify_item("기타", "김포공항 택시")[0] == "현지교통비"
 
 
 def test_etc_column_classified_by_detail():

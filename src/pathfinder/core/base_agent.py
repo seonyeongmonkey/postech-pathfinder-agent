@@ -127,6 +127,12 @@ class BaseAgent(ABC, Generic[TState]):
         cost = (getattr(response, "_hidden_params", None) or {}).get("response_cost")
         if cost:
             u["cost_usd"] += float(cost)
+        # 라우터 폴백으로 다른 모델이 답했는지 알 수 있게 실제 응답 모델을 센다
+        actual = getattr(response, "model", None) or "unknown"
+        u.setdefault("models", {})
+        u["models"][actual] = u["models"].get(actual, 0) + 1
+        if self.model not in actual:
+            logger.warning("요청 모델 %s 대신 %s 가 응답함(폴백)", self.model, actual)
 
     async def _hook_post_llm_call(self, message: dict[str, Any]) -> None:
         self._append_message(message)

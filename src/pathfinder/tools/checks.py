@@ -19,8 +19,12 @@ def is_supported(category: str, rules: Rules | None = None) -> bool:
 
 
 def classify_transport(detail: str, rules: Rules | None = None) -> tuple[str, str | None]:
-    """교통비 내역 → (국내교통비|현지교통비, 걸린 키워드). 국내 키워드가 없으면 현지교통비, 키워드 None."""
+    """교통비 내역 → (국내교통비|현지교통비, 걸린 키워드). 국내 키워드가 없으면 현지교통비, 키워드 None.
+    택시 등 override 키워드가 있으면 국내 지명이 있어도 현지교통비 (PF-R1)."""
     rules = rules or load_rules()
+    for kw in rules.local_transport_override_keywords:
+        if kw in (detail or ""):
+            return "현지교통비", kw
     for kw in rules.domestic_transport_keywords:
         if kw in (detail or ""):
             return "국내교통비", kw
