@@ -128,7 +128,6 @@ def load_testset(path: str | Path = TESTSET_100) -> TestSet:
                 title=r["활동명(가상)"],
                 activity_type=r.get("활동 유형"),
                 set_name=r.get("세트"),
-                other_support_krw=int(r.get("타 기관 지원금(원)") or 0),
             )
         )
 

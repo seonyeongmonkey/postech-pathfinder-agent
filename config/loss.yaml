@@ -1,7 +1,7 @@
 # 품질 손실 파라미터 (가정값, 학생지원팀 인터뷰로 확인되면 갱신)
+# 담당자 업무 보조 에이전트이므로 손실은 담당자 시간과 금액만 센다. 학생 수정 시간은 넣지 않는다 (2026-12-13 결정).
 baseline_review_min: 30          # 사람 검토 시간/건 (인터뷰)
 baseline_corrections_per_claim: [1, 2]   # 정정 횟수/건 (인터뷰)
 staff_correction_min: 15         # 정정 메일 작성 + 재검토 (가정)
-student_correction_min: 30       # 학생 확인·수정·재제출 (가정)
 recovery_min: 60                 # 잘못된 승인 사후 환수 처리 (가정)
 agent_assisted_review_min: 10    # 에이전트 초안 확인 시 담당자 검토 시간 (가정, 측정 예정)

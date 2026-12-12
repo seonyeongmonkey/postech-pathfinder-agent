@@ -8,6 +8,7 @@ from typing import Any
 from pydantic import Field
 
 from pathfinder.agents.intake.state import IntakeState
+from pathfinder.agents.reporter.templates import Mail
 from pathfinder.core.state import BaseAgentState
 from pathfinder.domain.models import Claim, Decision, LineCalc
 
@@ -18,6 +19,7 @@ class Phase(str, Enum):
     VERIFY = "verify"
     REJUDGE = "rejudge"
     REVIEW_HITL = "review_hitl"
+    MAIL_HITL = "mail_hitl"
     REPORT = "report"
     COMPLETE = "complete"
 
@@ -44,3 +46,11 @@ class OrchestratorState(BaseAgentState):
     final: Decision | None = None              # 담당자 결정 반영 후 최종
     report: dict[str, str] = Field(default_factory=dict)
     error: str | None = None
+    # M5: 재제출, 메일 승인, 발송함
+    previous_run_id: str | None = None         # 재제출이면 지난 실행
+    resubmission: list[dict] = Field(default_factory=list)   # 지난번 지적사항 처리 결과
+    mail: Mail | None = None                   # 학생 메일 초안 (담당자 승인 전)
+    mail_approved: bool = False
+    mail_response: dict[str, Any] | None = None
+    outbox_id: int | None = None
+    status: str = ""                           # 정산 완료(입금 예정) / 보완 대기

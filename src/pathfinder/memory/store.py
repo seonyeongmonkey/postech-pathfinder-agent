@@ -34,6 +34,12 @@ CREATE TABLE IF NOT EXISTS case_memory(
 CREATE TABLE IF NOT EXISTS runs(
     run_id TEXT PRIMARY KEY, mode TEXT, model_judge TEXT, model_verifier TEXT, threshold REAL,
     started_at TEXT, metrics_json TEXT, state_json TEXT);
+CREATE TABLE IF NOT EXISTS plan_reviews(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, plan_id TEXT, run_id TEXT, action TEXT, comment TEXT,
+    review_json TEXT, reviewed_at TEXT);
+CREATE TABLE IF NOT EXISTS outbox(
+    id INTEGER PRIMARY KEY AUTOINCREMENT, ref_id TEXT, run_id TEXT, kind TEXT, to_name TEXT,
+    subject TEXT, body TEXT, approved_comment TEXT, created_at TEXT);
 CREATE TABLE IF NOT EXISTS student_answers(
     id INTEGER PRIMARY KEY AUTOINCREMENT, claim_id TEXT, run_id TEXT, question TEXT, answer TEXT,
     created_at TEXT);
@@ -150,3 +156,35 @@ class Store:
             (claim_id, run_id, question, answer, _now()),
         )
         self.conn.commit()
+
+    # ── plan reviews (계획서 심사 담당자 결정) ─────────────────
+    def save_plan_review(self, plan_id: str, run_id: str, action: str, comment: str, review: dict | None) -> int:
+        cur = self.conn.execute(
+            "INSERT INTO plan_reviews(plan_id, run_id, action, comment, review_json, reviewed_at) VALUES (?,?,?,?,?,?)",
+            (plan_id, run_id, action, comment, json.dumps(review, ensure_ascii=False, default=str), _now()),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def plan_reviews(self, plan_id: str | None = None) -> list[dict]:
+        q, args = "SELECT * FROM plan_reviews", ()
+        if plan_id:
+            q, args = q + " WHERE plan_id=?", (plan_id,)
+        return [dict(r) for r in self.conn.execute(q + " ORDER BY id", args)]
+
+    # ── outbox (담당자가 승인한 학생 메일. 실제 발송은 POVIS·메일 연동 몫) ──
+    def save_mail(self, ref_id: str, run_id: str, kind: str, to_name: str, subject: str, body: str,
+                  approved_comment: str = "") -> int:
+        cur = self.conn.execute(
+            "INSERT INTO outbox(ref_id, run_id, kind, to_name, subject, body, approved_comment, created_at)"
+            " VALUES (?,?,?,?,?,?,?,?)",
+            (ref_id, run_id, kind, to_name, subject, body, approved_comment, _now()),
+        )
+        self.conn.commit()
+        return int(cur.lastrowid)
+
+    def outbox(self, ref_id: str | None = None) -> list[dict]:
+        q, args = "SELECT * FROM outbox", ()
+        if ref_id:
+            q, args = q + " WHERE ref_id=?", (ref_id,)
+        return [dict(r) for r in self.conn.execute(q + " ORDER BY id", args)]

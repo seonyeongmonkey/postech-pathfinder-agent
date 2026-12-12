@@ -48,7 +48,6 @@ class Claim(BaseModel):
     title: str | None = None
     activity_type: str | None = None
     set_name: str | None = None
-    other_support_krw: int = 0
 
 
 class LineCalc(BaseModel):
@@ -99,3 +98,72 @@ class Decision(BaseModel):
     def defect_codes(self) -> set[str]:
         """줄 단위 + 신청건 단위 결함 코드 집합."""
         return {j.defect_code for j in self.lines if j.defect_code} | set(self.claim_level_defects)
+
+
+# ── 계획서 단계 (심사 보조) ─────────────────────────────────
+class BudgetRow(BaseModel):
+    row_no: int
+    item: str                 # 계획서 '7. 소요예산' 칸 이름
+    detail: str
+    amount_krw: int
+
+
+class Plan(BaseModel):
+    plan_id: str
+    claim_id: str | None = None          # 활동 후 정산 신청건
+    student_name: str
+    department: str
+    year: int | None = None
+    activity_type: str = "학회"
+    title: str
+    conference_name: str
+    country: str
+    city: str
+    event_start: date
+    event_end: date
+    depart: date
+    return_: date
+    purpose: str = ""
+    budget: list[BudgetRow]
+
+
+class BudgetRowCheck(BaseModel):
+    """소요예산 한 줄의 코드 분류 결과."""
+
+    row_no: int
+    category: str
+    basis: str
+    supported: bool
+
+
+class ConferenceMatch(BaseModel):
+    """학회 조회 결과와 계획서 비교 (날짜·도시 비교는 코드)."""
+
+    found: bool
+    name: str | None = None
+    field: str | None = None
+    country: str | None = None
+    city: str | None = None
+    start: date | None = None
+    end: date | None = None
+    source: str | None = None
+    dates_match: bool | None = None
+    city_match: bool | None = None
+
+
+class PlanCalc(BaseModel):
+    """계획서에 대해 코드가 계산한 값. LLM은 읽기만 한다."""
+
+    conference: ConferenceMatch
+    trip_days: int                    # 출국일~귀국일 (양 끝 포함)
+    event_days: int
+    extra_days_before: int            # 학회 시작 전 출국 일수
+    extra_days_after: int             # 학회 종료 후 귀국 일수
+    travel_covers_event: bool
+    budget_total: int
+    over_limit: bool
+    rows: list[BudgetRowCheck]
+
+    @property
+    def unsupported_rows(self) -> list[BudgetRowCheck]:
+        return [r for r in self.rows if not r.supported]

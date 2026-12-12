@@ -5,7 +5,12 @@
     await orch.resume({...})              # 학생 답 또는 담당자 응답으로 재개
     orch = await SettlementOrchestrator.load(run_id, fx=fx, store=store)   # 다른 프로세스에서 이어 가기
 
-INTAKE → JUDGE → VERIFY → (REJUDGE) → REVIEW_HITL → REPORT → COMPLETE
+INTAKE → JUDGE → VERIFY → (REJUDGE) → REVIEW_HITL → (MAIL_HITL) → REPORT → COMPLETE
+
+M5 변경(2026-12-13 결정): 모든 건이 담당자를 거친다.
+- 정정요청·담당자확인: 판정 초안과 보완 메일 초안 → 담당자 승인 후 발송함 → 보완 대기. 재제출은 previous_run_id 로 새 실행.
+- 승인 초안: 최종 환급 보고 → 담당자 확정 → 완료 안내 메일(입금 예정 금액) 발송함 → 정산 완료.
+- 담당자가 초안을 고치면(edit·reject·판정 변경) 메일을 다시 써서 MAIL_HITL 에서 한 번 더 승인받는다.
 
 강의의 OrchestratorAgent 는 LLM이 다음 하위 에이전트를 고른다. 정산 절차는 순서가 정해져 있어서
 여기서는 BaseAgent 의 루프(run, _should_stop, max_iterations=20, hitl_interrupts)는 그대로 쓰고
@@ -23,7 +28,7 @@ from typing_extensions import Self
 from pathfinder.agents.intake.agent import IntakeAgent
 from pathfinder.agents.intake.checks import detect_intake_issues
 from pathfinder.agents.intake.state import IntakeState
-from pathfinder.agents.reporter.templates import staff_summary, student_notice
+from pathfinder.agents.reporter.templates import mail_for, staff_final_report, staff_summary
 from pathfinder.agents.verifier.evaluator import ClaimVerifier
 from pathfinder.agents.verifier.loop import judge_with_verification
 from pathfinder.core.base_agent import BaseAgent
@@ -33,13 +38,15 @@ from pathfinder.domain.models import Claim
 from pathfinder.llm.observability import observe
 from pathfinder.memory.case_memory import CaseMemory
 from pathfinder.memory.store import Store
-from pathfinder.orchestrator.review import StaffResponse, apply_staff_response, review_payload
+from pathfinder.orchestrator.resubmit import resubmission_diff
+from pathfinder.orchestrator.review import MailResponse, StaffResponse, apply_staff_response, review_payload
 from pathfinder.orchestrator.state import OrchestratorState, Phase
 from pathfinder.tools.dup_sql import index_claim, prior_claims_for_receipts
 from pathfinder.tools.fx import FxTable
 from pathfinder.tools.inspect_lines import compute_line_calcs
 
 STAFF_REVIEW = "staff_review"
+MAIL_APPROVAL = "mail_approval"
 
 
 class SettlementOrchestrator(BaseAgent[OrchestratorState]):
@@ -60,6 +67,7 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
         report_total: int | None = None,
         max_iterations: int = 20,
         judge_fn: Any = None,
+        previous_run_id: str | None = None,
     ) -> Self:
         self = await super().setup()
         self.store = store or Store()
@@ -73,6 +81,7 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
             state = OrchestratorState(
                 run_id=f"{claim.claim_id}-{uuid.uuid4().hex[:8]}", claim=claim,
                 calcs=compute_line_calcs(claim, fx), student_key=student_key, report_total=report_total,
+                previous_run_id=previous_run_id,
             )
             self.store.save_claim(claim.claim_id, claim.model_dump(mode="json"))
         self.state = state
@@ -96,6 +105,7 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
             Phase.INTAKE: self._intake,
             Phase.JUDGE: self._judge,
             Phase.REVIEW_HITL: self._review,
+            Phase.MAIL_HITL: self._mail_hitl,
             Phase.REPORT: self._report,
         }[self.state.phase]
         await handler()
@@ -177,15 +187,22 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
             s.claim.claim_id, s.run_id, max(1, len(s.verifications)), s.draft.model_dump(mode="json"),
             s.verifications[-1] if s.verifications else None, s.draft.verdict,
         )
-        self._goto(Phase.REVIEW_HITL if s.draft.verdict != "승인" else Phase.REPORT)
+        if s.previous_run_id:
+            prev = OrchestratorState.model_validate(self.store.load_run(s.previous_run_id))
+            if prev.final is not None:
+                s.resubmission = resubmission_diff(prev.claim, prev.final, s.claim, s.draft)
+        self._goto(Phase.REVIEW_HITL)  # 승인 초안도 담당자가 최종 환급액을 확정한다
 
     # ── REVIEW_HITL ───────────────────────────────────────
     async def _review(self) -> None:
         s = self.state
         if s.staff_response is None:
+            mail = None if s.draft.verdict == "담당자확인" else mail_for(s.claim, s.draft, s.resubmission, s.calcs)
+            report = (staff_final_report(s.claim, s.calcs, s.draft) if s.draft.verdict == "승인"
+                      else staff_summary(s.claim, s.draft, s.verifications))
             payload = review_payload(
                 s.claim, s.calcs, s.draft, s.verifications, s.escalated,
-                student_notice(s.claim, s.draft), staff_summary(s.claim, s.draft, s.verifications), s.prior_receipts,
+                mail.model_dump() if mail else None, report, s.prior_receipts, s.resubmission,
             )
             s.hitl_interrupts = [HITLData(mode="tool_result", tool_name=STAFF_REVIEW,
                                           tool_call_id=f"{s.run_id}-review", payload=payload)]
@@ -197,6 +214,35 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
         self.store.save_staff_review(s.claim.claim_id, s.draft_decision_id, resp.action, s.final.verdict,
                                      agreed, resp.comment, overrides)
         self._remember(resp)
+        unchanged = (resp.action == "approve" and not overrides and s.draft.verdict != "담당자확인"
+                     and (not resp.verdict or resp.verdict == s.draft.verdict))
+        s.mail = mail_for(s.claim, s.final, s.resubmission, s.calcs)
+        if unchanged:  # 담당자가 본 메일 초안을 그대로(또는 본문만 고쳐) 승인
+            if resp.mail_body:
+                s.mail.body = resp.mail_body
+            s.mail_approved = True
+            self._goto(Phase.REPORT)
+        else:          # 판정이 바뀌었으니 새 메일을 한 번 더 승인받는다
+            self._goto(Phase.MAIL_HITL)
+
+    # ── MAIL_HITL ─────────────────────────────────────────
+    async def _mail_hitl(self) -> None:
+        s = self.state
+        if s.mail_response is None:
+            s.hitl_interrupts = [HITLData(
+                mode="tool_result", tool_name=MAIL_APPROVAL, tool_call_id=f"{s.run_id}-mail",
+                payload={"claim_id": s.claim.claim_id, "reason": "담당자 결정을 반영해 다시 쓴 학생 메일입니다. 발송을 승인해 주십시오.",
+                         "final_verdict": s.final.verdict, "final_total": s.final.total, "mail_draft": s.mail.model_dump(),
+                         "expected_response": {"action": "send|edit|cancel", "body": "(edit 일 때) 고친 본문"}},
+            )]
+            return
+        r = MailResponse.model_validate(s.mail_response)
+        if r.action == "cancel":
+            s.mail, s.mail_approved = None, False
+        else:
+            if r.action == "edit":
+                s.mail.body = r.body
+            s.mail_approved = True
         self._goto(Phase.REPORT)
 
     def _remember(self, resp: StaffResponse) -> None:
@@ -226,15 +272,21 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
         final = s.final or s.draft
         s.final = final
         s.report = {
-            "student_notice": student_notice(s.claim, final),
-            "staff_summary": staff_summary(s.claim, final, s.verifications),
+            "staff_report": (staff_final_report(s.claim, s.calcs, final) if final.verdict == "승인"
+                             else staff_summary(s.claim, final, s.verifications)),
         }
+        if s.mail is not None and s.mail_approved:
+            m = s.mail
+            s.outbox_id = self.store.save_mail(s.claim.claim_id, s.run_id, m.kind, m.to_name, m.subject, m.body,
+                                               (s.staff_response or {}).get("comment", ""))
+            s.report["student_mail"] = m.body
+        s.status = "정산 완료(입금 예정)" if final.verdict == "승인" else "보완 대기"
         self._goto(Phase.COMPLETE)
 
     # ── HITL 재개 ─────────────────────────────────────────
     @observe(name="orchestrator_resume", capture_input=False, capture_output=False)
     async def resume(self, response: dict[str, Any]) -> None:
-        """학생 답({"answers": [...]}) 또는 담당자 응답(StaffResponse 형태)으로 재개하고 다시 run 한다."""
+        """학생 답({"answers": [...]}), 담당자 응답(StaffResponse), 메일 승인(MailResponse)으로 재개하고 다시 run 한다."""
         s = self.state
         if not s.hitl_interrupts:
             raise RuntimeError("재개할 HITL 중단이 없습니다.")
@@ -243,6 +295,10 @@ class SettlementOrchestrator(BaseAgent[OrchestratorState]):
             StaffResponse.model_validate(response)  # 형식 오류는 여기서 바로 알린다
             s.staff_response = response
             h.payload = {**h.payload, "staff_response": response}
+            s.hitl_interrupts = []
+        elif h.tool_name == MAIL_APPROVAL:
+            MailResponse.model_validate(response)
+            s.mail_response = response
             s.hitl_interrupts = []
         else:  # 접수 단계 ask_user
             agent = await self._intake_agent_for()

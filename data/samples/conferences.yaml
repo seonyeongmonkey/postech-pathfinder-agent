@@ -1,0 +1,43 @@
+# 학회 조회 도구가 돌려주는 가상 검색 결과. 테스트셋 학회는 모두 가상이라 웹 검색으로 찾을 수 없으므로
+# 이 목록으로 웹 검색을 대신한다. 운영 시에는 lookup_conference 의 데이터 원천만 웹 검색으로 바꾼다.
+# PL-201 의 학회는 개최지·날짜가 계획서와 다르게, PL-202 의 학회는 목록에 없게 두었다.
+
+- name: International Conference on Energy Systems 2026
+  field: 에너지 시스템, 전력망 운영, 에너지 최적화
+  country: 일본
+  city: 오사카
+  start: 2026-11-20
+  end: 2026-11-21
+  source: icesys2026.example.org (가상)
+
+- name: International Conference on Quality and Reliability 2026
+  field: 품질공학, 신뢰성 공학, 통계적 공정 관리
+  country: 미국
+  city: 시애틀
+  start: 2026-09-17
+  end: 2026-09-19
+  source: icqr2026.example.org (가상)
+
+- name: International Conference on Operations Research 2026
+  field: 운영과학, 최적화, 확률 모형
+  country: 일본
+  city: 후쿠오카
+  start: 2026-11-24
+  end: 2026-11-26
+  source: icor2026.example.org (가상)
+
+- name: International Conference on Smart Manufacturing 2026
+  field: 스마트 제조, 생산 시스템, 산업 자동화
+  country: 미국
+  city: 샌디에이고
+  start: 2026-12-06
+  end: 2026-12-07
+  source: icsm2026.example.org (가상)
+
+- name: International Conference on Data Science 2026
+  field: 데이터 과학, 기계학습, 통계
+  country: 미국
+  city: 보스턴
+  start: 2026-11-14
+  end: 2026-11-16
+  source: icds2026.example.org (가상)

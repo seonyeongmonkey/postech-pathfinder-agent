@@ -30,6 +30,7 @@ class StaffResponse(BaseModel):
     verdict: Verdict | None = None
     comment: str = ""
     line_overrides: list[LineOverride] = Field(default_factory=list)
+    mail_body: str | None = None      # 초안 그대로 승인하면서 메일 본문만 고칠 때
 
     @model_validator(mode="after")
     def _check(self) -> "StaffResponse":
@@ -42,12 +43,28 @@ class StaffResponse(BaseModel):
         return self
 
 
+class MailResponse(BaseModel):
+    """학생 메일 발송 승인: send(초안 그대로), edit(body 로 고쳐서), cancel(보내지 않음)."""
+
+    action: Literal["send", "edit", "cancel"]
+    body: str | None = None
+    comment: str = ""
+
+    @model_validator(mode="after")
+    def _check(self) -> "MailResponse":
+        if self.action == "edit" and not (self.body or "").strip():
+            raise ValueError("edit 에는 고친 메일 본문(body)이 필요합니다.")
+        return self
+
+
 def review_payload(claim: Claim, calcs: dict[int, LineCalc], draft: Decision, verifications: list[dict],
-                   escalated: bool, student_notice: str, staff_summary: str, prior_receipts: list[dict]) -> dict:
+                   escalated: bool, mail_draft: dict | None, staff_report: str, prior_receipts: list[dict],
+                   resubmission: list[dict] | None = None) -> dict:
     by_no = {l.line_no: l for l in claim.lines}
     reason = (
         "검증을 통과하지 못해 담당자확인으로 넘어온 건입니다." if escalated
         else "규칙이 정해지지 않은 항목(D6)이 있어 담당자확인이 필요합니다." if draft.verdict == "담당자확인"
+        else "최종 환급액 확정이 필요합니다. 확정하시면 학생에게 완료 안내 메일이 발송함에 들어갑니다." if draft.verdict == "승인"
         else "정정요청 메일을 보내기 전에 승인이 필요합니다."
     )
     return {
@@ -69,10 +86,12 @@ def review_payload(claim: Claim, calcs: dict[int, LineCalc], draft: Decision, ve
         "claim_level_defects": draft.claim_level_defects,
         "verifications": [{k: v[k] for k in ("score", "code_score", "hard_fail", "passed")} for v in verifications],
         "prior_receipts": prior_receipts,
-        "student_notice_draft": student_notice,
-        "staff_summary": staff_summary,
+        "resubmission": resubmission or [],
+        "staff_report": staff_report,
+        "mail_draft": mail_draft,   # 초안 그대로 approve 하면 이 메일이 발송함에 들어간다 (담당자확인 건은 결정 후 작성)
         "expected_response": {"action": "approve|edit|reject", "verdict": "승인|정정요청 (선택)",
-                              "comment": "", "line_overrides": [{"line_no": 0, "category": "", "defect_code": ""}]},
+                              "comment": "", "line_overrides": [{"line_no": 0, "category": "", "defect_code": ""}],
+                              "mail_body": "(선택) 메일 본문을 고쳐서 승인"},
     }
 
 

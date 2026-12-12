@@ -1,0 +1,112 @@
+# 합성 활동계획서 (가상 학생, 가상 학회). 실제 학생 서류가 아니다.
+# 양식 '7. 소요예산' 칸 이름: 항공료, 교통비(국내), 숙박비, 여행자보험료, 참가등록비, 기타
+# claim_id: 활동 후 정산 신청건(테스트셋)과 연결
+
+- plan_id: PL-015
+  claim_id: PF-015
+  student_name: 김하늘 (가상)
+  department: 산업경영공학과
+  year: 3
+  activity_type: 학회
+  title: International Conference on Energy Systems 2026 (가상) 포스터 발표
+  conference_name: International Conference on Energy Systems 2026
+  country: 일본
+  city: 오사카
+  event_start: 2026-11-20
+  event_end: 2026-11-21
+  depart: 2026-11-19
+  return: 2026-11-22
+  purpose: 학부 연구 프로젝트(재생에너지 발전 계획을 위한 확률적 최적화 모형) 포스터 발표와 에너지 시스템 최적화 세션 청강
+  budget:
+    - {item: 항공료, detail: 인천-오사카 왕복 항공권, amount_krw: 420000}
+    - {item: 교통비(국내), detail: 포항-인천공항 리무진 버스 왕복, amount_krw: 76000}
+    - {item: 숙박비, detail: 학회장 인근 호텔 3박, amount_krw: 350000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 34500}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 232000}
+
+- plan_id: PL-025
+  claim_id: PF-025
+  student_name: 이도윤 (가상)
+  department: 산업경영공학과
+  year: 4
+  activity_type: 학회
+  title: International Conference on Quality and Reliability 2026 (가상) 참가
+  conference_name: International Conference on Quality and Reliability 2026
+  country: 미국
+  city: 시애틀
+  event_start: 2026-09-17
+  event_end: 2026-09-19
+  depart: 2026-09-16
+  return: 2026-09-20
+  purpose: 품질경영 수업에서 다룬 신뢰성 공학 최신 연구 동향 파악, 졸업 연구 주제(설비 고장 예측) 관련 세션 참석
+  budget:
+    - {item: 항공료, detail: 인천-시애틀 왕복 항공권, amount_krw: 1610000}
+    - {item: 숙박비, detail: 호텔 4박, amount_krw: 740000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 18000}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 247000}
+    - {item: 교통비(국내), detail: 시애틀 현지 지하철·버스, amount_krw: 40000}
+    - {item: 기타, detail: 현지 식비 (4일), amount_krw: 120000}
+
+- plan_id: PL-099
+  claim_id: PF-099
+  student_name: 박서준 (가상)
+  department: 산업경영공학과
+  year: 2
+  activity_type: 학회
+  title: International Conference on Operations Research 2026 (가상) 참가
+  conference_name: International Conference on Operations Research 2026
+  country: 일본
+  city: 후쿠오카
+  event_start: 2026-11-24
+  event_end: 2026-11-26
+  depart: 2026-11-21
+  return: 2026-11-29
+  purpose: 운영과학 분야 학회 참가로 진로 탐색, 대학원 연구실 교수님 발표 청강
+  budget:
+    - {item: 항공료, detail: 인천-후쿠오카 왕복 항공권, amount_krw: 380000}
+    - {item: 숙박비, detail: 숙박 8박, amount_krw: 650000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 25000}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 205000}
+
+- plan_id: PL-201
+  claim_id: null
+  student_name: 최유나 (가상)
+  department: 생명과학과
+  year: 3
+  activity_type: 학회
+  title: International Conference on Smart Manufacturing 2026 (가상) 참가
+  conference_name: International Conference on Smart Manufacturing 2026
+  country: 미국
+  city: 샌디에이고
+  event_start: 2026-12-13
+  event_end: 2026-12-14
+  depart: 2026-12-12
+  return: 2026-12-15
+  purpose: 스마트 공장 사례 견학과 학회 청강
+  budget:
+    - {item: 항공료, detail: 인천-샌디에이고 왕복 항공권, amount_krw: 1450000}
+    - {item: 숙박비, detail: 호텔 3박, amount_krw: 600000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 20000}
+    - {item: 참가등록비, detail: 학회 등록비 (Student), amount_krw: 300000}
+    - {item: 기타, detail: ESTA 발급 수수료, amount_krw: 30000}
+
+- plan_id: PL-202
+  claim_id: null
+  student_name: 정민재 (가상)
+  department: 컴퓨터공학과
+  year: 3
+  activity_type: 학회
+  title: Global Symposium on Applied Machine Learning 2026 (가상) 참가
+  conference_name: Global Symposium on Applied Machine Learning 2026
+  country: 독일
+  city: 뮌헨
+  event_start: 2026-10-05
+  event_end: 2026-10-07
+  depart: 2026-10-04
+  return: 2026-10-08
+  purpose: 머신러닝 응용 연구 동향 파악
+  budget:
+    - {item: 항공료, detail: 인천-뮌헨 왕복 항공권, amount_krw: 1700000}
+    - {item: 숙박비, detail: 호텔 4박, amount_krw: 900000}
+    - {item: 여행자보험료, detail: 여행자보험, amount_krw: 30000}
+    - {item: 참가등록비, detail: 학회 등록비, amount_krw: 450000}
