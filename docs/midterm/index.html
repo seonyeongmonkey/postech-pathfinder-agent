@@ -123,7 +123,7 @@ footer{border-top:1px solid var(--line)}
 <header class="band">
   <div class="wrap hero">
     <div>
-      <div class="kicker">품질경영 텀프로젝트 중간 점검 · 2026년 12월 13일 기준 · 마일스톤 M4까지</div>
+      <div class="kicker">품질경영 텀프로젝트 중간 점검 · 2026년 12월 13일 기준 · 마일스톤 M5 진행 중</div>
       <h1>검증자를 붙이자 잘못된 정정요청이 0건이 되었고, 자동 승인으로 나가는 과지급도 0원이 되었습니다</h1>
       <p class="lead">Pathfinder 바우처 정산 100건(합성 테스트셋)에서, 계산은 코드가 하고 분류와 안내는 LLM이 하는 에이전트를 만들고 검증자와 담당자 확인 단계를 붙였습니다. 아래 숫자는 모두 gpt-4o-mini 한 모델로 낸 결과입니다.</p>
       <div class="figs">
@@ -133,15 +133,15 @@ footer{border-top:1px solid var(--line)}
         <div class="fig"><b class="num">$0.001</b><span>건당 비용, 평균 8.2초 (사람 검토는 약 30분)</span></div>
       </div>
     </div>
-    <figure class="plate" aria-label="정산 처리 흐름">
-      <h3>정산 한 건이 지나가는 길</h3>
+    <figure class="plate" aria-label="담당자 업무 여정">
+      <h3>담당자 업무 여정과 에이전트가 맡는 일</h3>
       <ol class="flow">
-        <li class="code"><span class="dot">1</span><div><strong>접수<span class="tag t-llm">LLM 질문</span></strong><p>영수증 누락, 사유서 누락, 보고서 합계 불일치를 코드로 찾고, 학생에게 선택지 질문을 합니다.</p></div></li>
-        <li class="code"><span class="dot">2</span><div><strong>계산<span class="tag t-code">코드</span></strong><p>결제일 환율(주말은 금요일), 숙박 인정 박수와 비례 금액, 중복 영수증, 공휴일을 미리 계산합니다.</p></div></li>
-        <li><span class="dot">3</span><div><strong>판정<span class="tag t-llm">LLM</span></strong><p>항목을 내역으로 분류하고 결함 코드, 근거 조항, 안내 문구를 고릅니다. 금액은 만들지 않습니다.</p></div></li>
-        <li class="code"><span class="dot">4</span><div><strong>인정 금액·판정<span class="tag t-code">코드</span></strong><p>결함 코드에서 인정 금액, 300만 원 한도, 승인·정정요청·담당자확인을 계산합니다.</p></div></li>
-        <li><span class="dot">5</span><div><strong>검증<span class="tag t-code">코드 재계산</span><span class="tag t-llm">LLM 루브릭</span></strong><p>불일치가 하나라도 있으면 피드백과 함께 재판정(최대 2회), 그래도 실패하면 담당자에게 넘깁니다.</p></div></li>
-        <li class="hitl"><span class="dot">6</span><div><strong>담당자 확인<span class="tag t-hitl">사람</span></strong><p>정정요청 메일 발송 전과 규칙 미정(D6) 건에서 멈추고, 승인·수정·반려를 받아 재개합니다. 결정은 사례로 저장됩니다.</p></div></li>
+        <li class="hitl"><span class="dot">1</span><div><strong>계획서 심사<span class="tag t-llm">요약</span><span class="tag t-code">학회 조회·예산</span><span class="tag t-hitl">담당자 승인</span></strong><p>학회 실재와 날짜, 일정, 전공 관련성, 미지원 예산을 정리해 보여 줍니다. 승인 여부는 담당자가 정하고, 승인 시 미지원 항목 정정 메일이 함께 나갑니다.</p></div></li>
+        <li class="code"><span class="dot">2</span><div><strong>보고서 접수<span class="tag t-llm">학생 질문</span></strong><p>영수증·사유서 누락, 보고서 합계 불일치를 찾고 학생에게 선택지 질문을 합니다.</p></div></li>
+        <li><span class="dot">3</span><div><strong>점검과 판정<span class="tag t-code">환율·숙박·한도</span><span class="tag t-llm">분류·결함</span></strong><p>계산은 코드가, 내역 분류와 결함 코드·안내 문구는 LLM이 맡습니다. 인정 금액과 판정은 다시 코드가 계산합니다.</p></div></li>
+        <li><span class="dot">4</span><div><strong>검증<span class="tag t-code">코드 재계산</span><span class="tag t-llm">루브릭</span></strong><p>불일치가 하나라도 있으면 재판정(최대 2회), 그래도 실패하면 담당자에게 넘깁니다.</p></div></li>
+        <li class="hitl"><span class="dot">5</span><div><strong>정정 메일 승인<span class="tag t-hitl">담당자</span></strong><p>결함이 있으면 보완 메일 초안을 담당자가 승인해야 발송함에 들어갑니다. 재제출이 오면 지난번 지적사항이 고쳐졌는지 함께 보여 줍니다.</p></div></li>
+        <li class="hitl"><span class="dot">6</span><div><strong>최종 환급 확정과 완료 안내<span class="tag t-hitl">담당자</span></strong><p>항목별 결제일·환율·원화·증빙·인정액과 최종 환급액을 원 단위로 보고하고, 확정되면 입금 예정 금액을 알리는 메일을 씁니다.</p></div></li>
       </ol>
     </figure>
   </div>
@@ -229,10 +229,10 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band" id="demo">
   <div class="wrap">
-    <h2>담당자 확인 단계에서 멈추고, 담당자 응답으로 다시 이어 갑니다</h2>
-    <p>테스트셋 6건으로 처리 흐름 전체를 돌렸습니다. 멈춘 실행은 SQLite에 저장된 상태를 새로 불러와 재개하므로, 다른 화면이나 API에서 담당자가 응답하는 상황을 그대로 흉내 냅니다.</p>
+    <h2>계획서부터 완료 메일까지, 담당자가 결정하는 지점에서만 멈춥니다</h2>
+    <p>합성 계획서 5건과 테스트셋 정산 6건, 재제출 1건으로 흐름 전체를 돌렸습니다. 모든 학생 메일은 담당자가 승인해야 발송함에 들어가고, 실제 발송과 POVIS 처리는 하지 않습니다. 멈춘 실행은 SQLite에 저장된 상태를 새로 불러와 재개하므로, 다른 화면이나 API에서 담당자가 응답하는 상황을 그대로 흉내 냅니다.</p>
     <div class="demo" id="cases" style="margin-top:16px"></div>
-    <p class="small mute" style="margin-top:14px">저장 결과: 판정 6건, 담당자 결정 5건(에이전트와 일치 2건), 사례 메모리 4건, 학생 답 1건. 실행 명령은 아래와 같습니다.</p>
+    <p class="small mute" style="margin-top:14px">저장 결과: 계획서 심사 결정 5건, 정산 담당자 결정 7건(초안 그대로 승인 4건), 발송함 메일 8건(계획서 정정 1, 정산 보완 4, 완료 안내 3). 계획서 요약은 건당 약 $0.0005입니다. 학회 목록은 테스트셋 학회가 모두 가상이라 웹 검색 대신 가상 목록을 씁니다. 실행 명령은 아래와 같습니다.</p>
     <pre><code>python scripts/run_demo.py                # 정해 둔 학생·담당자 응답으로 자동 진행
 python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 입력</code></pre>
   </div>
@@ -240,7 +240,7 @@ python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 �
 
 <section class="band alt" id="progress">
   <div class="wrap">
-    <h2>8개 마일스톤 중 M4까지 마쳤습니다</h2>
+    <h2>M4까지 마쳤고, M5는 계획서 심사 보조와 메일 흐름까지 왔습니다</h2>
     <div class="ms" id="ms"></div>
     <div class="two" style="margin-top:24px">
       <div>
@@ -248,8 +248,8 @@ python scripts/run_demo.py --interactive  # 학생·담당자 응답을 직접 �
         <p class="small">BaseAgent·BaseTool·ToolResult(Part 5 Ch04), 평가자 루프와 CriterionScore 루브릭(Ch05, Ch08), 오케스트레이터와 HITLData 중단·재개(Ch06), AskUserQuestion(Ch07), LiteLLM 라우터와 Langfuse 트레이싱(Ch02), ModelSelector(Ch08), SQLite 메모리와 SQL 도구(Part 4 Ch02)를 구조 그대로 따랐습니다. GraphRAG는 규칙이 6개 조항 수준이라 쓰지 않았습니다.</p>
       </div>
       <div>
-        <h3>보이는 문제</h3>
-        <p class="small">안내 문구 품질이 고르지 않습니다. 숙박 정정 안내에 인정 박수가 빠지거나, 2인 1실 건에 필요 없는 사유서를 요청하는 문장이 나왔습니다. M5에서 리포트 에이전트를 평가자 루프와 함께 만들어 고칠 계획입니다.</p>
+        <h3>구조를 다시 본 결과</h3>
+        <p class="small">담당자 업무를 여정대로 나열해 보니, 에이전트가 맡을 수 있는 일은 계획서 정리, 서류 대조, 환율·숙박 계산, 분류, 메일 초안, 재제출 재점검이고, 사람에게 남는 일은 계획서 심사, 최종 환급 결정, 규칙이 없는 건, 증빙의 진위 판단, POVIS 처리였습니다. 그래서 학생 메일은 모두 담당자 승인 후 발송하고, 승인 건도 최종 환급 보고로 확정받도록 바꿨습니다. LLM이 날짜 비교 같은 사실을 틀리게 쓰는 경우가 있어 확인 사항과 메일 속 숫자는 코드가 만듭니다.</p>
         <p class="small">저장소: <a href="https://github.com/seonyeongmonkey/postech-pathfinder-agent">github.com/seonyeongmonkey/postech-pathfinder-agent</a> · 테스트 41개 통과</p>
       </div>
     </div>
@@ -297,14 +297,17 @@ const tot=par.reduce((a,[,n])=>a+n,0);let cum=0;
 document.getElementById("par").innerHTML=par.map(([l,n])=>{cum+=n;return `<div class="row"><span>${l}</span><div class="track"><div class="fill f-d" style="width:${n/par[0][1]*100}%"></div></div><span class="cum"><b class="num">${n}</b> · ${Math.round(cum/tot*100)}%</span></div>`}).join("");
 
 const cases=[
-  ["PF-015",["접수","판정","검증","리포트"],"결함이 없어 담당자 단계 없이 자동 승인됐습니다."],
-  ["PF-016",["접수","판정","검증","담당자 확인","리포트"],"개인 일정 숙박(D2). 6박 중 인정 기간만 비례로 계산해 정정요청 초안을 만들고, 메일 발송 전 담당자 승인을 받았습니다."],
-  ["PF-025",["접수","판정","검증","담당자 확인","리포트"],"현지 식비 2건(D1). 담당자가 안내 문구를 고쳤고(edit), 금액과 판정은 시스템이 다시 계산했습니다."],
-  ["PF-001",["접수","학생 질문","판정","검증","담당자 확인","리포트"],"숙박 영수증이 없어 접수 단계에서 학생에게 선택지 질문을 했고, 답을 받은 뒤 증빙 누락(D3)으로 판정했습니다."],
-  ["PF-085",["접수","판정","검증","담당자 확인","리포트"],"2인 1실(D6)이라 담당자확인. 담당자가 정정요청으로 결정했고, 그 결정이 사례 메모리에 저장됐습니다."],
-  ["PF-086",["접수","판정","검증","담당자 확인","리포트"],"같은 2인 1실 건. 판정 에이전트가 앞 건의 담당자 결정을 사례로 검색해 참고했고, 담당자는 승인했습니다."]
+  ["PL-025",["계획서 요약","담당자 승인","정정 메일"],"계획서 예산의 시애틀 지하철(교통비 칸)과 현지 식비(기타 칸)를 미지원으로 분류했습니다. 승인과 함께 정정 메일이 발송함에 들어갔습니다."],
+  ["PL-201",["계획서 요약","담당자 보류"],"생명과학과 학생, 학회 날짜가 조회 결과와 다르고 전공 관련성은 확인 필요로 표시했습니다. 담당자가 보류했습니다."],
+  ["PL-202",["계획서 요약","담당자 반려"],"학회를 찾지 못했고 예산이 한도를 넘는다고 표시했습니다. 담당자가 반려했습니다."],
+  ["PF-015",["접수","판정","검증","최종 환급 확정","완료 메일"],"결함이 없어 최종 환급 보고(엔화 결제는 결제일 환율 계산 포함)를 올렸고, 담당자 확정 후 1,109,940원 입금 예정 메일을 썼습니다."],
+  ["PF-016",["접수","판정","검증","정정 메일 승인"],"개인 일정 숙박(D2). 메일에 인정 범위(체크인 11-13~체크아웃 11-17), 6박 중 4박, 인정 금액을 코드 계산값으로 넣었습니다."],
+  ["PF-025",["접수","판정","검증","정정 메일 승인","재제출","최종 환급 확정","완료 메일"],"현지 식비(D1). 담당자가 문구를 고쳐 메일을 다시 승인했고, 식비를 뺀 재제출에서 지난번 지적 2건이 삭제됐음을 보여 준 뒤 완료 메일까지 갔습니다."],
+  ["PF-001",["접수","학생 질문","판정","검증","정정 메일 승인"],"숙박 영수증이 없어 접수 단계에서 학생에게 질문했고, 증빙 누락(D3)으로 보완 메일을 보냈습니다."],
+  ["PF-085",["접수","판정","검증","담당자 결정","메일 승인"],"2인 1실(D6). 담당자가 정정요청으로 정했고, 그 결정이 사례 메모리에 저장됐습니다."],
+  ["PF-086",["접수","판정","검증","담당자 결정","메일 승인"],"같은 2인 1실 건. 판정 에이전트가 앞 건의 담당자 결정을 사례로 찾아 참고했고, 담당자는 승인했습니다."]
 ];
-document.getElementById("cases").innerHTML=cases.map(([id,p,t])=>`<div class="case"><b>${id}</b><div><div class="path">${p.map(s=>`<span class="${s==="담당자 확인"||s==="학생 질문"?"h":""}">${s}</span>`).join("")}</div><p>${t}</p></div></div>`).join("");
+document.getElementById("cases").innerHTML=cases.map(([id,p,t])=>`<div class="case"><b>${id}</b><div><div class="path">${p.map(s=>`<span class="${/담당자|승인|확정|학생 질문/.test(s)?"h":""}">${s}</span>`).join("")}</div><p>${t}</p></div></div>`).join("");
 
 const ms=[
   ["M0","환경, LLM 라우터, 트레이싱",""],
@@ -312,11 +315,11 @@ const ms=[
   ["M2","판정 에이전트, B 조건",""],
   ["M3","검증자, 재판정, 오류 주입",""],
   ["M4","오케스트레이터, HITL, 메모리",""],
-  ["M5","문서 파싱, 계획서 점검, 리포트","next"],
+  ["M5","계획서 심사 보조, 메일 흐름 완료 · 문서 파싱, 리포트 문장 남음","next"],
   ["M6","A~D 비교, 손실, 파레토, p-chart","todo"],
   ["M7","API와 담당자 화면 (선택)","todo"]
 ];
-document.getElementById("ms").innerHTML=ms.map(([k,t,c])=>`<div class="${c}"><b>${k}</b>${t}<br><span class="mute">${c==="next"?"다음 단계":c==="todo"?"예정":"완료"}</span></div>`).join("");
+document.getElementById("ms").innerHTML=ms.map(([k,t,c])=>`<div class="${c}"><b>${k}</b>${t}<br><span class="mute">${c==="next"?"진행 중":c==="todo"?"예정":"완료"}</span></div>`).join("");
 }
 </script>
 </body>
