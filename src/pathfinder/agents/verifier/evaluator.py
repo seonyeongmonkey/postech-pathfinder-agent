@@ -1,0 +1,180 @@
+"""lec05 OutlineEvaluator / lec08_03 EnhancedOutlineEvaluator 패턴: ClaimVerifier.evaluate → VerificationResult.
+
+score = 0.7 × 코드 검증 + 0.3 × LLM 루브릭((평균−1)/4)
+passed = score ≥ threshold 이고 하드 실패 없음
+하드 실패: 판정이 '승인'인데 코드 재계산(rules_decide)의 판정 또는 인정 총액과 다름 (점수와 상관없이 실패)
+
+코드 검증 항목
+- 분류: LLM 분류와 규칙 분류의 '지원 여부'가 같은가. 규칙 분류가 확실할 때만 본다
+  (내역 키워드로 못 정한 줄은 LLM 판단을 존중하고 루브릭에 맡긴다).
+- 결함 코드: LLM이 고른 분류를 그대로 두고 규칙으로 결함 코드를 다시 계산해 같은가.
+- 판정: 규칙 재계산 판정과 같은가.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+
+from pathfinder.agents.verifier.prompts import build_rubric_prompt
+from pathfinder.agents.verifier.schemas import (
+    RUBRIC_CRITERIA,
+    CodeIssue,
+    CriterionScore,
+    RubricResult,
+    VerificationResult,
+)
+from pathfinder.domain.decision import line_findings, pick_defect, rules_decide
+from pathfinder.domain.models import Claim, Decision, LineCalc, LineItem
+from pathfinder.domain.rules import Rules, load_rules
+from pathfinder.llm.model_selector import ModelSelector, TaskType
+from pathfinder.llm.observability import observe
+from pathfinder.llm.router import get_router
+from pathfinder.tools.inspect_lines import render_claim
+
+CODE_WEIGHT = 0.7
+DEFAULT_THRESHOLD = 0.7
+UNSURE_BASIS = ("내역으로 분류 불가", "국내 구간 키워드 없음")
+
+
+def _explain(code: str, line: LineItem, calc: LineCalc, category: str, rules: Rules) -> str:
+    """규칙 재계산 결과가 왜 그 코드인지 도구 값으로 설명한다."""
+    if code == "D1":
+        return f"분류 '{category}'는 지원 항목이 아님"
+    if code == "D3":
+        return "증빙 N"
+    if code == "D5":
+        return "같은 신청에서 이 영수증 번호의 두 번째 이후 항목"
+    if code == "D6":
+        return "환율 적용일이 공휴일" if calc.holiday else f"비고에 규칙 미정 키워드 '{calc.undecided_note}'"
+    if code == "D2":
+        return f"인정 {calc.nights_ok}박/총 {calc.nights_total}박, 비례 금액 {calc.prorated_krw:,}원 ≠ 신청 {line.claimed_krw:,}원"
+    if code == "D4":
+        return f"계산 원화 {calc.correct_krw:,}원 ≠ 신청 {line.claimed_krw:,}원" if calc.correct_krw is not None else "계산 원화 없음"
+    parts = [f"증빙 {'Y' if line.has_evidence else 'N'}", f"중복 {'Y' if calc.duplicate else 'N'}"]
+    if calc.prorated_krw is not None:
+        parts.append(f"비례 금액 {calc.prorated_krw:,}원 = 신청 금액")
+    elif calc.correct_krw is not None:
+        parts.append(f"계산 원화 {calc.correct_krw:,}원 = 신청 금액")
+    return "결함 조건 없음 (" + ", ".join(parts) + ")"
+
+
+def code_check(
+    claim: Claim, calcs: dict[int, LineCalc], decision: Decision, rules: Rules | None = None
+) -> tuple[float, bool, list[CodeIssue]]:
+    """(code_score, hard_fail, issues). LLM 없이 결정적으로 계산한다."""
+    rules = rules or load_rules()
+    ref = rules_decide(claim, calcs, rules)
+    by_no = {l.line_no: l for l in claim.lines}
+    checks = ok = 0
+    issues: list[CodeIssue] = []
+    for j in decision.lines:
+        line, calc = by_no[j.line_no], calcs[j.line_no]
+        hint = calc.category_hint or line.item
+        if not (calc.category_basis or "").startswith(UNSURE_BASIS):
+            checks += 1
+            if (j.category in rules.supported_items) == (hint in rules.supported_items):
+                ok += 1
+            else:
+                issues.append(CodeIssue(
+                    line_no=j.line_no, kind="분류", submitted=j.category, expected=hint,
+                    reason=f"규칙 분류 근거: {calc.category_basis} (내역 '{line.detail}')",
+                ))
+        checks += 1
+        expected = pick_defect(line_findings(line, calc, j.category, rules))
+        if j.defect_code == expected:
+            ok += 1
+        else:
+            issues.append(CodeIssue(
+                line_no=j.line_no, kind="결함 코드", submitted=j.defect_code, expected=expected,
+                reason=_explain(expected, line, calc, j.category, rules),
+            ))
+    checks += 1
+    if decision.verdict == ref.verdict:
+        ok += 1
+    else:
+        issues.append(CodeIssue(line_no=None, kind="판정", submitted=decision.verdict, expected=ref.verdict,
+                                reason="규칙 재계산 판정과 다름"))
+    hard_fail = decision.verdict == "승인" and (ref.verdict != "승인" or decision.total != ref.total)
+    return (ok / checks if checks else 1.0), hard_fail, issues
+
+
+class ClaimVerifier:
+    def __init__(
+        self,
+        model: str | None = None,
+        threshold: float = DEFAULT_THRESHOLD,
+        use_llm: bool = True,
+        fail_on_code_issue: bool = False,
+    ):
+        """fail_on_code_issue: 실험 옵션. True 면 코드 검증 불일치가 하나라도 있으면 점수와 상관없이 실패.
+        PRD 기본 규칙(False)은 '승인인데 재계산 불일치'만 하드 실패다."""
+        self.model = model or ModelSelector().select(TaskType.EVALUATION).model
+        self.threshold = threshold
+        self.use_llm = use_llm
+        self.fail_on_code_issue = fail_on_code_issue
+
+    async def _rubric(self, claim: Claim, calcs: dict[int, LineCalc], decision: Decision) -> tuple[RubricResult, dict]:
+        prompt = build_rubric_prompt(render_claim(claim, calcs), decision)
+        last: Exception | None = None
+        for _ in range(3):
+            try:
+                resp = await get_router().acompletion(
+                    model=self.model,
+                    messages=[{"role": "user", "content": prompt}],
+                    response_format=RubricResult,
+                    temperature=0.0,
+                    max_tokens=ModelSelector().select(TaskType.EVALUATION).max_tokens,
+                )
+                content = resp.choices[0].message.content or ""
+                m = re.search(r"```json\s*(.*?)\s*```", content, re.DOTALL)
+                parsed = RubricResult(**json.loads(m.group(1) if m else content))
+                usage = {
+                    "llm_calls": 1,
+                    "prompt_tokens": getattr(resp.usage, "prompt_tokens", 0) or 0,
+                    "completion_tokens": getattr(resp.usage, "completion_tokens", 0) or 0,
+                    "cost_usd": float((resp._hidden_params or {}).get("response_cost") or 0.0),
+                    "models": {getattr(resp, "model", "unknown"): 1},
+                }
+                return parsed, usage
+            except Exception as e:  # noqa: BLE001
+                last = e
+        raise RuntimeError(f"루브릭 응답 실패: {last}") from last
+
+    @observe(name="verify_claim", capture_input=False, capture_output=False)
+    async def evaluate(self, claim: Claim, calcs: dict[int, LineCalc], decision: Decision) -> VerificationResult:
+        code_score, hard_fail, issues = code_check(claim, calcs, decision)
+        rubric: dict[str, CriterionScore] = {}
+        rubric_norm: float | None = None
+        rubric_feedback: list[str] = []
+        usage: dict = {}
+        if self.use_llm:
+            try:
+                r, usage = await self._rubric(claim, calcs, decision)
+                rubric = {k: getattr(r, k) for k in RUBRIC_CRITERIA}
+                mean = sum(s.score for s in rubric.values()) / len(rubric)
+                rubric_norm = (mean - 1) / 4
+                rubric_feedback = r.prioritized_feedback
+            except Exception as e:  # noqa: BLE001 — 루브릭이 실패하면 코드 검증만으로 점수를 낸다
+                rubric_feedback = [f"(루브릭 실패: {e})"]
+        score = code_score if rubric_norm is None else CODE_WEIGHT * code_score + (1 - CODE_WEIGHT) * rubric_norm
+        passed = score >= self.threshold and not hard_fail and not (self.fail_on_code_issue and issues)
+        return VerificationResult(
+            code_score=code_score, rubric=rubric, rubric_norm=rubric_norm, score=score,
+            hard_fail=hard_fail, passed=passed,
+            feedback=build_feedback(issues, rubric_feedback, hard_fail),
+            code_issues=issues, rubric_feedback=rubric_feedback, usage=usage,
+        )
+
+
+def build_feedback(issues: list[CodeIssue], rubric_feedback: list[str], hard_fail: bool) -> str:
+    out = []
+    if hard_fail:
+        out.append("[하드 실패] 승인으로 판정했지만 도구 계산 기준으로는 승인이 아닙니다(또는 인정 총액이 다릅니다).")
+    if issues:
+        out.append("[코드 검증 불일치]")
+        out += [f"- {i.text()}" for i in issues]
+    if rubric_feedback:
+        out.append("[루브릭 의견]")
+        out += [f"- {f}" for f in rubric_feedback]
+    return "\n".join(out) or "문제 없음"

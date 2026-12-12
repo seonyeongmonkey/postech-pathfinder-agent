@@ -5,7 +5,8 @@
 
 --mode rules   결정적 코드만 (LLM 없음). 기준선은 내역 키워드 포함(기본값)
 --mode agent   B 조건: 판정 에이전트(도구 사용), 검증자 없음
---mode llm, agent+verifier   M3·M6 에서 구현
+--mode agent+verifier   C 조건: + 검증자(임계값 --threshold, 재판정 최대 2회) [--fail-on-code-issue 실험 옵션]
+--mode llm     A 조건, M6 에서 구현
 --strict       rules.yaml 의 내역 키워드 분류(detail_keywords)를 끄고 PRD 국내 교통 키워드만 쓴다
 
 채점에서 정답의 '기타(비자)' 는 '비자수수료' 와 같은 분류로 본다(parsers/testset.GOLD_CATEGORY_ALIASES).
@@ -108,6 +109,92 @@ async def run_agent(set_name: str, model: str | None, concurrency: int, limit: i
     return rows, line_mismatches(ts, claims, rows), runs
 
 
+async def run_agent_verified(
+    set_name: str, model: str | None, concurrency: int, limit: int | None,
+    threshold: float, fail_on_code_issue: bool,
+):
+    """C 조건: 판정 에이전트 + 검증자(재판정 최대 2회, 그래도 실패면 담당자확인)."""
+    from pathfinder.agents.verifier.evaluator import ClaimVerifier
+    from pathfinder.agents.verifier.loop import judge_with_verification
+    from pathfinder.llm.observability import flush, setup_langfuse
+
+    setup_langfuse()
+    ts = load_testset()
+    claims = ts.subset(set_name)[: limit or None]
+    verifier = ClaimVerifier(threshold=threshold, fail_on_code_issue=fail_on_code_issue)
+    sem = asyncio.Semaphore(concurrency)
+
+    async def one(claim: Claim):
+        calcs = compute_line_calcs(claim, ts.fx)
+        async with sem:
+            t0 = time.perf_counter()
+            try:
+                r = await judge_with_verification(claim, calcs, verifier, model=model)
+                err = r.error
+                final = r.decision or escalation_decision(claim, calcs, err or "판정 없음")
+                first = r.first_decision or escalation_decision(claim, calcs, err or "판정 없음")
+                usage = dict(r.state.usage)
+                for v in r.verifications:  # 검증 LLM 비용도 건당 비용에 더한다
+                    for k in ("llm_calls", "prompt_tokens", "completion_tokens", "cost_usd"):
+                        usage[k] = usage.get(k, 0) + v.usage.get(k, 0)
+                    for m, n in v.usage.get("models", {}).items():
+                        usage.setdefault("models", {})
+                        usage["models"][m] = usage["models"].get(m, 0) + n
+                verif = [
+                    {"score": v.score, "code_score": v.code_score, "rubric_norm": v.rubric_norm,
+                     "hard_fail": v.hard_fail, "passed": v.passed, "n_code_issues": len(v.code_issues),
+                     "feedback": v.feedback}
+                    for v in r.verifications
+                ]
+                trace, escalated = r.state.tool_trace, r.escalated
+            except Exception as e:  # noqa: BLE001
+                err, usage, trace, verif, escalated = f"{type(e).__name__}: {e}", {}, [], [], False
+                final = first = escalation_decision(claim, calcs, err)
+            latency = time.perf_counter() - t0
+        return final, first, {"claim_id": claim.claim_id, "latency_s": latency, "usage": usage,
+                              "tool_trace": trace, "error": err, "verifications": verif,
+                              "escalated": escalated}
+
+    results = await asyncio.gather(*(one(c) for c in claims))
+    flush()
+    rows = [_row(ts, c, final) for c, (final, _, _) in zip(claims, results)]
+    first_rows = [_row(ts, c, first) for c, (_, first, _) in zip(claims, results)]
+    runs = [r for _, _, r in results]
+    return rows, line_mismatches(ts, claims, rows), runs, first_rows
+
+
+def verifier_stats(runs: list[dict], rows: list[ClaimRow], first_rows: list[ClaimRow]) -> dict:
+    """검증자 효과: 같은 실행 안의 첫 판정(=B)과 최종 판정(=C) 비교."""
+    n_ver = [len(r["verifications"]) for r in runs]
+    first_pass = sum(1 for r in runs if r["verifications"] and r["verifications"][0]["passed"])
+    first_by_id = {r.claim_id: r for r in first_rows}
+    fixed, broken, flagged_wrong, missed_wrong = [], [], [], []
+    for r, run in zip(rows, runs):
+        f = first_by_id[r.claim_id]
+        first_ok = f.decision.verdict == f.gold.verdict and f.decision.total == f.gold.total
+        final_ok = r.decision.verdict == r.gold.verdict and r.decision.total == r.gold.total
+        if not first_ok and final_ok:
+            fixed.append(r.claim_id)
+        if first_ok and not final_ok:
+            broken.append(r.claim_id)
+        if not first_ok and run["verifications"]:
+            v0 = run["verifications"][0]
+            (flagged_wrong if (not v0["passed"]) else missed_wrong).append(r.claim_id)
+    return {
+        "first_pass": first_pass,
+        "rejudge_distribution": {k: n_ver.count(k + 1) for k in range(3)},
+        "escalated": [r["claim_id"] for r in runs if r.get("escalated")],
+        "fixed_by_rejudge": fixed,
+        "broken_by_rejudge": broken,
+        "first_wrong_flagged": flagged_wrong,
+        "first_wrong_passed": missed_wrong,
+        "first_wrong_with_code_issue": [
+            r["claim_id"] for r in runs
+            if r["claim_id"] in flagged_wrong + missed_wrong and r["verifications"][0]["n_code_issues"] > 0
+        ],
+    }
+
+
 def run_stats(runs: list[dict]) -> dict:
     lat = sorted(r["latency_s"] for r in runs)
     cost = [r["usage"].get("cost_usd", 0.0) for r in runs]
@@ -138,8 +225,29 @@ def _pct(x) -> str:
     return "-" if x is None else f"{x * 100:.1f}%"
 
 
-def render_md(title: str, by_set: dict[str, dict], mismatches: list[dict], stats: dict | None = None) -> str:
+def render_md(
+    title: str, by_set: dict[str, dict], mismatches: list[dict], stats: dict | None = None,
+    vstats: dict | None = None, first_metrics: dict | None = None,
+) -> str:
     out = [f"# {title}", ""]
+    if vstats and first_metrics:
+        out += [
+            "## 검증자 효과 (같은 실행의 첫 판정 → 최종 판정)",
+            "",
+            f"- 판정 정확도: {_pct(first_metrics['verdict_accuracy'])} → {_pct(by_set['전체']['verdict_accuracy'])}",
+            f"- 잘못된 승인: {first_metrics['false_approvals']} → {by_set['전체']['false_approvals']}, "
+            f"잘못된 정정요청: {first_metrics['false_corrections']} → {by_set['전체']['false_corrections']}",
+            f"- 인정 총액 정확 일치: {_pct(first_metrics['total_exact_rate'])} → {_pct(by_set['전체']['total_exact_rate'])}, "
+            f"과지급 {first_metrics['over_payment_krw']:,}원 → {by_set['전체']['over_payment_krw']:,}원",
+            f"- 담당자확인 비율: {_pct(first_metrics['staff_check_ratio'])} → {_pct(by_set['전체']['staff_check_ratio'])}",
+            f"- 첫 검증 통과: {vstats['first_pass']}건, 검증 횟수 분포(1/2/3회): {vstats['rejudge_distribution']}",
+            f"- 재판정 후에도 실패해 담당자확인: {len(vstats['escalated'])}건 {vstats['escalated'] or ''}",
+            f"- 첫 판정이 틀린 건 중 검증자가 실패 처리: {vstats['first_wrong_flagged'] or '없음'}",
+            f"- 첫 판정이 틀렸는데 검증 통과: {vstats['first_wrong_passed'] or '없음'} "
+            f"(이 중 코드 검증 불일치가 있던 건: {vstats['first_wrong_with_code_issue'] or '없음'})",
+            f"- 재판정으로 고쳐진 건: {vstats['fixed_by_rejudge'] or '없음'}, 재판정으로 나빠진 건: {vstats['broken_by_rejudge'] or '없음'}",
+            "",
+        ]
     if stats:
         out += [
             "## 실행",
@@ -194,9 +302,12 @@ def main() -> None:
     ap.add_argument("--model", default=None)
     ap.add_argument("--concurrency", type=int, default=8)
     ap.add_argument("--limit", type=int, default=None)
+    ap.add_argument("--threshold", type=float, default=0.7)
+    ap.add_argument("--fail-on-code-issue", action="store_true",
+                    help="실험: 코드 검증 불일치가 하나라도 있으면 검증 실패(재판정)")
     args = ap.parse_args()
 
-    stats = None
+    stats = vstats = first_metrics = None
     runs: list[dict] = []
     if args.mode == "rules":
         rows, mismatches = run_rules(args.set, args.strict)
@@ -210,6 +321,20 @@ def main() -> None:
         stats = run_stats(runs)
         tag = f"agent_{model.replace('/', '-')}_{args.set}"
         label = f"B 조건: 판정 에이전트, 검증자 없음 ({model}, {args.set})"
+    elif args.mode == "agent+verifier":
+        from pathfinder.llm.model_selector import ModelSelector, TaskType
+
+        model = args.model or ModelSelector().select(TaskType.ORCHESTRATION).model
+        vmodel = ModelSelector().select(TaskType.EVALUATION).model
+        rows, mismatches, runs, first_rows = asyncio.run(run_agent_verified(
+            args.set, model, args.concurrency, args.limit, args.threshold, args.fail_on_code_issue))
+        stats = run_stats(runs)
+        vstats = verifier_stats(runs, rows, first_rows)
+        first_metrics = compute_metrics(first_rows, load_rules())
+        variant = "-strictcode" if args.fail_on_code_issue else ""
+        tag = f"verifier{variant}_t{args.threshold}_{model.replace('/', '-')}_{args.set}"
+        label = (f"C 조건: 판정 에이전트 + 검증자 (판정 {model}, 검증 {vmodel}, 임계값 {args.threshold}"
+                 f"{', 코드 불일치 시 실패' if args.fail_on_code_issue else ''}, {args.set})")
     else:
         raise SystemExit(f"--mode {args.mode} 는 이후 마일스톤에서 구현합니다.")
 
@@ -226,8 +351,9 @@ def main() -> None:
     base = REPORTS_DIR / f"{tag}_{stamp}"
     with open(f"{base}.json", "w", encoding="utf-8") as f:
         json.dump({"mode": args.mode, "strict": args.strict, "set": args.set, "metrics": by_set,
-                   "run_stats": stats, "mismatches": mismatches}, f, ensure_ascii=False, indent=2, default=str)
-    md = render_md(f"{label} {stamp}", by_set, mismatches, stats)
+                   "run_stats": stats, "verifier_stats": vstats,
+                   "first_decision_metrics": first_metrics, "mismatches": mismatches}, f, ensure_ascii=False, indent=2, default=str)
+    md = render_md(f"{label} {stamp}", by_set, mismatches, stats, vstats, first_metrics)
     with open(f"{base}.md", "w", encoding="utf-8") as f:
         f.write(md)
     with open(f"{base}_claims.csv", "w", encoding="utf-8-sig", newline="") as f:

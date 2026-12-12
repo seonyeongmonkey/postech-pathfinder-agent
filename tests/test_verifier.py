@@ -1,0 +1,67 @@
+"""검증자 코드 검증: 오염된 승인 적발, 정답 판정 통과, 재판정 피드백 (LLM 없이)."""
+
+import asyncio
+from datetime import date
+from decimal import Decimal
+
+from pathfinder.agents.verifier.evaluator import ClaimVerifier, code_check
+from pathfinder.domain.decision import compute_allowed, rules_decide
+from pathfinder.domain.models import Claim, LineItem
+from pathfinder.tools.fx import FxTable
+from pathfinder.tools.inspect_lines import compute_line_calcs
+
+
+def _claim():
+    def line(no, item, detail, krw, receipt=None, ev=True):
+        return LineItem(claim_id="T", line_no=no, receipt_no=receipt or f"R{no}", item=item, detail=detail,
+                        pay_date=date(2026, 11, 2), currency="KRW", amount_foreign=Decimal(krw),
+                        claimed_krw=krw, has_evidence=ev)
+
+    lines = [line(1, "참가비", "학회 등록비", 100000), line(2, "항공료", "김포-제주 항공권", 150000),
+             line(3, "기타", "학회 기간 식비", 30000), line(4, "참가비", "학회 등록비", 100000, receipt="R1")]
+    c = Claim(claim_id="T", domestic=True, country="대한민국", city="제주", event_start=date(2026, 11, 22),
+              event_end=date(2026, 11, 25), depart=date(2026, 11, 21), return_=date(2026, 11, 26),
+              schedule_changed=False, reason_doc=None, lines=lines)
+    return c, compute_line_calcs(c, FxTable({}))
+
+
+def test_correct_decision_passes_code_check():
+    c, calcs = _claim()
+    score, hard, issues = code_check(c, calcs, rules_decide(c, calcs))
+    assert score == 1.0 and not hard and issues == []
+
+
+def test_corrupted_approval_is_hard_fail_regardless_of_score():
+    c, calcs = _claim()
+    good = rules_decide(c, calcs)
+    lines = [j.model_copy(update={"defect_code": "", "clause_ids": [], "message": ""}) for j in good.lines]
+    bad = compute_allowed(c, calcs, lines)
+    assert bad.verdict == "승인"
+    v = asyncio.run(ClaimVerifier(use_llm=False, threshold=0.0).evaluate(c, calcs, bad))
+    assert v.hard_fail and not v.passed  # 임계값 0이어도 실패
+    assert "[하드 실패]" in v.feedback
+
+
+def test_wrong_line_lowers_score_and_feedback_names_line():
+    c, calcs = _claim()
+    good = rules_decide(c, calcs)
+    lines = [j.model_copy() for j in good.lines]
+    lines[0] = lines[0].model_copy(update={"defect_code": "D5", "clause_ids": ["PF-R6"]})  # 첫 청구에 D5
+    bad = compute_allowed(c, calcs, lines)
+    score, hard, issues = code_check(c, calcs, bad)
+    assert not hard and score < 1.0
+    assert [(i.line_no, i.expected) for i in issues] == [(1, "")]
+    # PRD 규칙은 통과, 엄격 규칙은 실패
+    prd = asyncio.run(ClaimVerifier(use_llm=False).evaluate(c, calcs, bad))
+    strict = asyncio.run(ClaimVerifier(use_llm=False, fail_on_code_issue=True).evaluate(c, calcs, bad))
+    assert prd.passed and not strict.passed
+    assert "#1 결함 코드" in strict.feedback
+
+
+def test_category_flip_flagged():
+    c, calcs = _claim()
+    good = rules_decide(c, calcs)
+    lines = [j.model_copy() for j in good.lines]
+    lines[2] = lines[2].model_copy(update={"category": "참가비", "defect_code": "", "clause_ids": []})
+    _, _, issues = code_check(c, calcs, compute_allowed(c, calcs, lines))
+    assert any(i.line_no == 3 and i.kind == "분류" for i in issues)
