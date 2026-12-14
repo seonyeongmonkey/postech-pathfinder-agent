@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정산 에이전트 워크플로</title>
-<meta name="claude:search" content="바우처 출장비 정산 담당자 보조 AI 에이전트의 워크플로를 그린 설명 페이지입니다. 입력이 들어오면 어떤 조건에서 어떤 단계가 작동하는지, 각 단계를 코드와 LLM과 사람 중 누가 맡는지, 어떤 기준과 프롬프트로 움직이는지를 흐름도와 단계별 카드로 보여 줍니다. 순서도, 아키텍처 설명, 발표용 설명 자료에 해당합니다.">
+<meta name="claude:search" content="바우처 출장비 정산 담당자 보조 AI 에이전트의 워크플로를 그린 설명 페이지입니다. 입력이 들어오면 어떤 조건에서 어떤 단계가 작동하는지, 각 단계를 코드와 LLM과 사람 중 누가 맡는지, 어떤 기준과 프롬프트로 움직이는지를 흐름도와 단계별 카드로 보여 줍니다. 순서도, 아키텍처 설명 자료에 해당합니다.">
 <link href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square@0.2.0/index.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--panel:light-dark(#f5f6f8,#161a21);
@@ -61,9 +61,6 @@ svg .a.d{stroke-dasharray:5 4}
 .step dd{margin:0}
 .step .pr{grid-column:1/-1;background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6}
 .step .pr b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
-.say{counter-reset:s;list-style:none;padding:0;margin:18px 0 0;display:grid;gap:12px;max-width:72ch}
-.say li{counter-increment:s;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start;font-size:16px}
-.say li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px;font-weight:700}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -81,7 +78,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </header>
 
-<nav aria-label="섹션"><div class="scroll"><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a><a href="#say">설명 순서</a></div></nav>
+<nav aria-label="섹션"><div class="scroll"><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a></div></nav>
 
 <section class="band alt" id="claim">
   <div class="wrap">
@@ -216,18 +213,6 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<section class="band" id="say">
-  <div class="wrap">
-    <h2>교수님께 설명할 때는 이 순서로</h2>
-    <ol class="say">
-      <li><span><b>역할을 나눴습니다.</b> 숫자와 규칙은 코드, 글 읽기와 문장은 LLM, 결정은 담당자입니다. LLM이 금액을 계산하게 했던 이전 실험은 71.7%였습니다.</span></li>
-      <li><span><b>LLM이 필요한 곳은 내역 읽기입니다.</b> 'Lufthansa return ticket'이 항공료인지, 보험료 칸의 '제주 렌터카'가 미지원인지는 칸 이름과 키워드로는 알 수 없습니다.</span></li>
-      <li><span><b>LLM 판단은 검증자를 통과해야 합니다.</b> 코드로 다시 계산해 하나라도 다르면 피드백을 주고 다시 판정하게 하고, 두 번 실패하면 담당자에게 넘깁니다. 과지급으로 이어지는 쪽은 특히 엄격하게 봅니다.</span></li>
-      <li><span><b>사람은 세 번 결정합니다.</b> 계획서 심사, 판정 확정, 학생 메일 발송 승인입니다. 담당자 결정은 사례 메모리에 남아 다음 판정에 참고됩니다.</span></li>
-      <li><span><b>품질 관점에서는</b> 잘못된 승인(2종 오류)과 잘못된 정정요청(1종 오류)을 나눠 재고, 검증자 자체도 오류 주입과 자유 서술 세트로 측정했습니다.</span></li>
-    </ol>
-  </div>
-</section>
 
 <footer class="band"><div class="wrap">합성 데이터와 가상 환율만 씁니다. 학생 메일은 실제로 보내지 않고 발송함에 기록합니다. 저장소: github.com/seonyeongmonkey/postech-pathfinder-agent</div></footer>
 
