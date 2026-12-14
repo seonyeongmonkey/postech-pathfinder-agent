@@ -122,6 +122,15 @@ svg .lane.h{fill:var(--red-t);opacity:.45}
 .ms li.part::before{background:linear-gradient(90deg,var(--teal) 50%,var(--bg) 50%);border-color:var(--teal)}
 .ms li.goal::before{border-color:var(--red);background:var(--red)}
 .ms li b{display:block}
+.ag{margin-top:30px}
+.ag h3{margin:0 0 2px}
+.ag>p{margin:0 0 12px;max-width:76ch}
+.ag details{margin-top:8px;font-size:14px;color:var(--mute);max-width:80ch}
+.ag summary{cursor:pointer}
+.ag details p{margin:6px 0 0;background:var(--panel);border-radius:8px;padding:10px 12px}
+svg .grp{fill:none;stroke:var(--teal);stroke-dasharray:4 4;opacity:.7}
+svg .tg{font:700 11px '나눔스퀘어','NanumSquare',sans-serif;text-anchor:middle}
+svg .tg.c{fill:var(--blue)}svg .tg.l{fill:var(--teal)}svg .tg.h{fill:var(--red)}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -139,7 +148,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </header>
 
-<nav aria-label="섹션"><div class="scroll"><a href="#bg">배경·인터뷰</a><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a><a href="#data">데이터</a><a href="#next">앞으로</a></div></nav>
+<nav aria-label="섹션"><div class="scroll"><a href="#bg">배경·인터뷰</a><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">에이전트별 흐름</a><a href="#data">데이터</a><a href="#next">앞으로</a></div></nav>
 
 <section class="band alt" id="bg">
   <div class="wrap">
@@ -405,8 +414,208 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 
 <section class="band" id="steps">
   <div class="wrap">
-    <h2>단계별로: 무엇이 들어오면, 어떤 조건에서, 무엇이 어떤 기준으로 작동하나</h2>
-    <div class="steps" id="cards"></div>
+    <h2>에이전트별 워크플로</h2>
+    <div class="key"><span><span class="tag g">입력</span></span><span><span class="tag c">코드</span>결정적 계산</span><span><span class="tag l">LLM</span>읽고 고르고 쓰기</span><span><span class="tag h">사람</span>결정과 답변</span></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="ah4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs></svg>
+    <div class="ag">
+      <h3>접수 에이전트</h3><p class="mute">빠진 정보가 있을 때만 학생에게 선택지로 묻습니다. 판정과 금액 계산은 하지 않습니다.</p>
+      <figure class="flowbox"><svg viewBox="0 0 1000 150" role="img" aria-label="접수 에이전트 흐름"><rect class="n g" x="0" y="50" width="145" height="88" rx="9"/>
+<text class="t" x="72" y="90">보고서 표 + 영수증</text>
+<text class="s" x="72" y="106">신청건 정보</text>
+<rect class="n c" x="171" y="50" width="145" height="88" rx="9"/>
+<text class="tg c" x="244" y="72">코드</text>
+<text class="t" x="244" y="89">확인할 점 찾기</text>
+<text class="s" x="244" y="105">증빙 N, 사유서 없음</text>
+<text class="s" x="244" y="122">표와 영수증 합계 차이</text>
+<rect class="n l" x="342" y="50" width="145" height="88" rx="9"/>
+<text class="tg l" x="414" y="72">LLM</text>
+<text class="t" x="414" y="89">선택지 질문 쓰기</text>
+<text class="s" x="414" y="105">한 점에 질문 하나</text>
+<text class="s" x="414" y="122">최대 4개</text>
+<rect class="n h" x="513" y="50" width="145" height="88" rx="9"/>
+<text class="tg h" x="586" y="80">사람</text>
+<text class="t" x="586" y="98">학생이 고름</text>
+<text class="s" x="586" y="114">또는 직접 입력</text>
+<rect class="n l" x="684" y="50" width="145" height="88" rx="9"/>
+<text class="tg l" x="756" y="72">LLM</text>
+<text class="t" x="756" y="89">답을 메모로 정리</text>
+<text class="s" x="756" y="105">판정 에이전트에</text>
+<text class="s" x="756" y="122">넘길 메모</text>
+<rect class="n g" x="855" y="50" width="145" height="88" rx="9"/>
+<text class="t" x="928" y="98">판정 에이전트로</text>
+<path class="a" d="M145,94.0 H169" marker-end="url(#ah4)"/>
+<path class="a" d="M316,94.0 H340" marker-end="url(#ah4)"/>
+<path class="a" d="M487,94.0 H511" marker-end="url(#ah4)"/>
+<path class="a" d="M658,94.0 H682" marker-end="url(#ah4)"/>
+<path class="a" d="M829,94.0 H853" marker-end="url(#ah4)"/>
+<path class="a d" d="M244,50 V28 H928 V48" marker-end="url(#ah4)"/>
+<text class="lb" x="586" y="22" text-anchor="middle">확인할 점이 없으면 바로 넘어감</text></svg></figure>
+      <details><summary>프롬프트·기준 보기</summary><p>역할: 정산 접수 도우미. 확인할 점 하나당 질문 하나(최대 4개), 같은 증빙은 한 질문으로 합침, 선택지 2~3개는 학생이 실제로 할 행동, 존댓말.</p></details>
+    </div>
+    <div class="ag">
+      <h3>판정 에이전트</h3><p class="mute">LLM은 읽고 분류하고 결함 코드를 고르기만 하고, 숫자는 코드가 냅니다.</p>
+      <figure class="flowbox"><svg viewBox="0 0 1000 176" role="img" aria-label="판정 에이전트 흐름"><rect class="grp" x="161" y="16" width="507" height="152" rx="12"/>
+<rect class="n g" x="0" y="30" width="145" height="96" rx="9"/>
+<text class="t" x="72" y="66">항목 + 계산 결과</text>
+<text class="s" x="72" y="82">환율·박수·중복</text>
+<text class="s" x="72" y="98">공휴일·교통 키워드</text>
+<rect class="n l" x="171" y="30" width="145" height="96" rx="9"/>
+<text class="tg l" x="244" y="64">LLM</text>
+<text class="t" x="244" y="82">항목 조회</text>
+<text class="s" x="244" y="98">inspect_lines</text>
+<rect class="n l" x="342" y="30" width="145" height="96" rx="9"/>
+<text class="tg l" x="414" y="56">LLM</text>
+<text class="t" x="414" y="73">규칙·사례 검색</text>
+<text class="s" x="414" y="89">필요할 때만</text>
+<text class="s" x="414" y="106">search_rules / cases</text>
+<rect class="n l" x="513" y="30" width="145" height="96" rx="9"/>
+<text class="tg l" x="586" y="56">LLM</text>
+<text class="t" x="586" y="73">판정 제출</text>
+<text class="s" x="586" y="89">분류·결함 코드</text>
+<text class="s" x="586" y="106">조항·안내 (금액 없음)</text>
+<rect class="n c" x="684" y="30" width="145" height="96" rx="9"/>
+<text class="tg c" x="756" y="56">코드</text>
+<text class="t" x="756" y="73">인정 금액·판정</text>
+<text class="s" x="756" y="89">결함 코드로 계산</text>
+<text class="s" x="756" y="106">승인/정정/담당자확인</text>
+<rect class="n g" x="855" y="30" width="145" height="96" rx="9"/>
+<text class="t" x="928" y="74">판정 초안</text>
+<text class="s" x="928" y="90">검증자로</text>
+<path class="a" d="M145,78.0 H169" marker-end="url(#ah4)"/>
+<path class="a" d="M316,78.0 H340" marker-end="url(#ah4)"/>
+<path class="a" d="M487,78.0 H511" marker-end="url(#ah4)"/>
+<path class="a" d="M658,78.0 H682" marker-end="url(#ah4)"/>
+<path class="a" d="M829,78.0 H853" marker-end="url(#ah4)"/>
+<path class="a d" d="M414,126 V144 H244 V128" marker-end="url(#ah4)"/>
+<text class="lb" x="414" y="160" text-anchor="middle">LLM이 도구를 스스로 골라 부르는 루프(ReAct)</text></svg></figure>
+      <details><summary>프롬프트·기준 보기</summary><p>역할: 학생지원팀 정산 담당자 보조, 최종 결정은 담당자. 주입: 조항 PF-R1~R6 원문, 결함 우선순위 D1→D3→D5→D6→D2→D4. 원칙: 칸 이름이 아니라 내역으로 분류, 숫자를 만들지 않음, 규칙으로 정할 수 없으면 승인하지 말고 D6.</p></details>
+    </div>
+    <div class="ag">
+      <h3>검증자</h3><p class="mute">판정과 다른 관점으로 초안을 다시 계산하고 채점합니다. 승인인데 계산과 맞지 않으면 점수와 상관없이 실패입니다.</p>
+      <figure class="flowbox"><svg viewBox="0 0 1000 280" role="img" aria-label="검증자 흐름"><rect class="n g" x="0" y="96" width="150" height="78" rx="9"/>
+<text class="t" x="75" y="140">판정 초안</text>
+<rect class="n c" x="200" y="30" width="200" height="78" rx="9"/>
+<text class="tg c" x="300" y="47">코드</text>
+<text class="t" x="300" y="64">코드 검증 70%</text>
+<text class="s" x="300" y="80">분류·결함 코드·판정</text>
+<text class="s" x="300" y="97">다시 계산해 비교</text>
+<rect class="n l" x="200" y="162" width="200" height="78" rx="9"/>
+<text class="tg l" x="300" y="179">LLM</text>
+<text class="t" x="300" y="196">루브릭 30%</text>
+<text class="s" x="300" y="212">조항 일치·근거</text>
+<text class="s" x="300" y="229">안내 정확성·공손함</text>
+<rect class="n c" x="450" y="96" width="180" height="78" rx="9"/>
+<text class="tg c" x="540" y="113">코드</text>
+<text class="t" x="540" y="130">통과?</text>
+<text class="s" x="540" y="146">점수 ≥ 0.7, 하드 실패 없음</text>
+<text class="s" x="540" y="163">코드 불일치 0</text>
+<rect class="n h" x="690" y="30" width="150" height="78" rx="9"/>
+<text class="tg h" x="765" y="47">사람</text>
+<text class="t" x="765" y="64">담당자 검토</text>
+<text class="s" x="765" y="80">분류 확인 필요</text>
+<text class="s" x="765" y="97">표시와 함께</text>
+<rect class="n l" x="690" y="162" width="150" height="78" rx="9"/>
+<text class="tg l" x="765" y="179">LLM</text>
+<text class="t" x="765" y="196">재판정</text>
+<text class="s" x="765" y="212">불일치를 피드백으로</text>
+<text class="s" x="765" y="229">최대 2회</text>
+<rect class="n h" x="870" y="162" width="130" height="78" rx="9"/>
+<text class="tg h" x="935" y="188">사람</text>
+<text class="t" x="935" y="204">담당자확인</text>
+<text class="s" x="935" y="220">2회 뒤에도 실패</text>
+<path class="a" d="M150,135 H175 V69 H198" marker-end="url(#ah4)"/>
+<path class="a" d="M175,135 V201 H198" marker-end="url(#ah4)"/>
+<path class="a" d="M400,69 H425 V135 H448" marker-end="url(#ah4)"/>
+<path class="a" d="M400,201 H425 V135" marker-end="url(#ah4)"/>
+<path class="a" d="M630,135 H660 V69 H688" marker-end="url(#ah4)"/>
+<text class="lb" x="662" y="58" text-anchor="end">통과</text>
+<path class="a" d="M660,135 V201 H688" marker-end="url(#ah4)"/>
+<text class="lb" x="662" y="224" text-anchor="end">실패</text>
+<path class="a" d="M840,201 H868" marker-end="url(#ah4)"/>
+<path class="a d" d="M765,240 V270 H75 V176" marker-end="url(#ah4)"/>
+<text class="lb" x="420" y="262" text-anchor="middle">다시 판정한 초안이 처음부터 검증을 받음</text></svg></figure>
+      <details><summary>프롬프트·기준 보기</summary><p>코드 검증: 결함 코드와 판정을 다시 계산해 비교. 분류는 비대칭으로, LLM이 지원·규칙이 미지원이면 재판정(승인이면 하드 실패), 반대면 &#x27;분류 확인 필요&#x27;로 담당자에게 표시. LLM 루브릭: 역할 &#x27;정산 감사관&#x27;, 결함-조항 일치·분류 근거·안내 정확성·공손함을 각 1~5점.</p></details>
+    </div>
+    <div class="ag">
+      <h3>메일과 마무리</h3><p class="mute">학생에게 가는 모든 메일은 담당자가 승인한 뒤에만 발송함에 들어갑니다.</p>
+      <figure class="flowbox"><svg viewBox="0 0 1000 166" role="img" aria-label="메일 흐름"><rect class="n g" x="0" y="40" width="143" height="80" rx="9"/>
+<text class="t" x="72" y="76">확정된 판정</text>
+<text class="s" x="72" y="92">담당자가 확정</text>
+<rect class="n c" x="169" y="40" width="143" height="80" rx="9"/>
+<text class="tg c" x="241" y="58">코드</text>
+<text class="t" x="241" y="75">메일 채우기</text>
+<text class="s" x="241" y="91">금액·환율·박수는</text>
+<text class="s" x="241" y="108">코드 값 그대로</text>
+<rect class="n h" x="338" y="40" width="143" height="80" rx="9"/>
+<text class="tg h" x="410" y="66">사람</text>
+<text class="t" x="410" y="84">발송 승인</text>
+<text class="s" x="410" y="100">고쳐서 보낼 수 있음</text>
+<rect class="n c" x="508" y="40" width="143" height="80" rx="9"/>
+<text class="tg c" x="579" y="66">코드</text>
+<text class="t" x="579" y="84">발송함에 기록</text>
+<text class="s" x="579" y="100">실제 발송은 안 함</text>
+<path class="a" d="M143,80.0 H167" marker-end="url(#ah4)"/>
+<path class="a" d="M312,80.0 H336" marker-end="url(#ah4)"/>
+<path class="a" d="M482,80.0 H506" marker-end="url(#ah4)"/>
+<rect class="n g" x="677" y="22" width="323" height="52" rx="9"/>
+<text class="t" x="838" y="44">승인: 완료 메일</text>
+<text class="s" x="838" y="60">입금 예정 금액 안내</text>
+<rect class="n g" x="677" y="98" width="323" height="52" rx="9"/>
+<text class="t" x="838" y="120">정정요청: 보완 메일</text>
+<text class="s" x="838" y="136">재제출하면 접수부터 다시 점검</text>
+<path class="a" d="M651,80.0 H663 V48 H675" marker-end="url(#ah4)"/>
+<path class="a" d="M663,80.0 V124 H675" marker-end="url(#ah4)"/></svg></figure>
+      <details><summary>프롬프트·기준 보기</summary><p>재제출 건은 지난 지적사항이 해결됐는지 항목별로 함께 보여 줍니다.</p></details>
+    </div>
+    <div class="ag">
+      <h3>계획서 에이전트</h3><p class="mute">승인·반려를 권하지 않고, 담당자가 계획서를 읽기 전에 핵심과 확인할 점을 정리합니다.</p>
+      <figure class="flowbox"><svg viewBox="0 0 1000 238" role="img" aria-label="계획서 에이전트 흐름"><rect class="n g" x="0" y="20" width="145" height="88" rx="9"/>
+<text class="t" x="72" y="60">활동계획서</text>
+<text class="s" x="72" y="76">학회·일정·목적·예산</text>
+<rect class="n c" x="171" y="20" width="145" height="88" rx="9"/>
+<text class="tg c" x="244" y="42">코드</text>
+<text class="t" x="244" y="59">예산·일정 계산</text>
+<text class="s" x="244" y="75">예산 칸 분류, 한도</text>
+<text class="s" x="244" y="92">학회 외 일수</text>
+<rect class="n l" x="342" y="20" width="145" height="88" rx="9"/>
+<text class="tg l" x="414" y="42">LLM</text>
+<text class="t" x="414" y="59">학회 조회</text>
+<text class="s" x="414" y="75">목록에 없으면 웹 검색</text>
+<text class="s" x="414" y="92">원문 그대로 인용</text>
+<rect class="n c" x="513" y="20" width="145" height="88" rx="9"/>
+<text class="tg c" x="586" y="50">코드</text>
+<text class="t" x="586" y="68">날짜·도시 비교</text>
+<text class="s" x="586" y="84">확인 사항 문장</text>
+<rect class="n l" x="684" y="20" width="145" height="88" rx="9"/>
+<text class="tg l" x="756" y="42">LLM</text>
+<text class="t" x="756" y="59">요약·전공 관련성</text>
+<text class="s" x="756" y="75">관련 높음 / 있음</text>
+<text class="s" x="756" y="92">/ 확인 필요</text>
+<rect class="n h" x="855" y="20" width="145" height="88" rx="9"/>
+<text class="tg h" x="928" y="50">사람</text>
+<text class="t" x="928" y="68">심사</text>
+<text class="s" x="928" y="84">승인·반려·보류</text>
+<path class="a" d="M145,64.0 H169" marker-end="url(#ah4)"/>
+<path class="a" d="M316,64.0 H340" marker-end="url(#ah4)"/>
+<path class="a" d="M487,64.0 H511" marker-end="url(#ah4)"/>
+<path class="a" d="M658,64.0 H682" marker-end="url(#ah4)"/>
+<path class="a" d="M829,64.0 H853" marker-end="url(#ah4)"/>
+<rect class="n l" x="855" y="154" width="145" height="72" rx="9"/>
+<text class="tg l" x="928" y="176">LLM</text>
+<text class="t" x="928" y="194">정정 메일 초안</text>
+<text class="s" x="928" y="210">미지원 예산 안내</text>
+<rect class="n h" x="684" y="154" width="145" height="72" rx="9"/>
+<text class="tg h" x="756" y="185">사람</text>
+<text class="t" x="756" y="202">발송 승인</text>
+<rect class="n c" x="513" y="154" width="145" height="72" rx="9"/>
+<text class="tg c" x="586" y="185">코드</text>
+<text class="t" x="586" y="202">발송함</text>
+<path class="a" d="M928,108 V152" marker-end="url(#ah4)"/>
+<text class="lb" x="920" y="136" text-anchor="end">승인 + 미지원 예산 있음</text>
+<path class="a" d="M855,190 H831" marker-end="url(#ah4)"/>
+<path class="a" d="M684,190 H660" marker-end="url(#ah4)"/></svg></figure>
+      <details><summary>프롬프트·기준 보기</summary><p>역할: 계획서 심사 보조, 승인·반려를 권하지 않음. 웹 결과는 문구를 그대로 인용하고, 결과끼리 다르면 &#x27;확인 못 함&#x27;으로 기록, 날짜를 추측하지 않음. 전공 관련성은 관련 높음·관련 있음·확인 필요 중 하나, 애매하면 확인 필요.</p></details>
+    </div>
   </div>
 </section>
 
@@ -479,22 +688,5 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 
 <footer class="band"><div class="wrap">합성 데이터와 가상 환율만 씁니다. 학생 메일은 실제로 보내지 않고 발송함에 기록합니다. 저장소: github.com/seonyeongmonkey/postech-pathfinder-agent</div></footer>
 
-<script>
-{
-const T={g:"입력",c:"코드",l:"LLM",h:"사람"};
-const steps=[
- ["1","접수 확인",["c"],"보고서 소요비용 표, 영수증 행, 신청건 정보","증빙 첨부 N인 줄, 일정 변경인데 사유서 없음, 보고서 합계와 영수증 합계가 다름","하나라도 있으면 접수 에이전트를 부르고, 없으면 바로 계산으로 넘어갑니다.",null],
- ["2","접수 에이전트",["l","h"],"1단계가 찾은 확인할 점 목록","확인할 점이 있을 때만","학생에게 선택지 질문을 만들고, 학생 답을 판정용 메모로 정리합니다. 판정과 금액 계산은 하지 않습니다.","역할: 정산 접수 도우미. 확인할 점 하나당 질문 하나(최대 4개), 같은 증빙은 한 질문으로 합침, 선택지 2~3개는 학생이 실제로 할 행동, 존댓말."],
- ["3","계산 도구",["c"],"신청건과 영수증 각 줄","모든 줄","결제일 환율(주말이면 직전 금요일, 엔화는 100엔 단위, 원 단위 사사오입), 숙박 인정 박수(학회 전날 밤~마지막 날 밤)와 비례 금액, 같은 영수증 번호 중복, 공휴일, 교통 키워드를 계산합니다.",null],
- ["4","판정 에이전트",["l"],"3단계 계산 결과가 붙은 항목 목록","모든 신청건","도구를 스스로 골라 부릅니다: 항목 조회 → 필요하면 규칙 원문 검색·과거 담당자 사례 검색 → 판정 제출. 항목마다 분류, 결함 코드 하나, 근거 조항, 학생 안내, 근거를 냅니다. 금액 칸은 없습니다.","역할: 학생지원팀 정산 담당자 보조, 최종 결정은 담당자. 주입: 조항 PF-R1~R6 원문, 결함 우선순위 D1→D3→D5→D6→D2→D4. 원칙: 칸 이름이 아니라 내역으로 분류, 숫자를 만들지 않음, 규칙으로 정할 수 없으면 승인하지 말고 D6."],
- ["5","인정 금액과 판정",["c"],"4단계의 결함 코드","모든 신청건","D1·D3·D5·D6이면 0원, D2면 숙박 비례 금액, D4면 결제일 환율 금액을 인정합니다. 사유서 누락과 300만 원 한도를 신청건 단위로 더합니다. D6이 있으면 담당자확인, 결함이 없으면 승인, 그 밖은 정정요청입니다.",null],
- ["6","검증자",["c","l"],"판정 초안과 계산 결과","모든 초안","점수 = 코드 검증 70% + LLM 루브릭 30%. 통과 조건은 점수 0.7 이상, 하드 실패 없음, 코드 불일치 0개입니다. 실패하면 불일치 내용을 피드백으로 주고 다시 판정하게 하며(최대 2회), 그래도 실패면 담당자확인으로 넘깁니다.","코드 검증: 결함 코드와 판정을 다시 계산해 비교. 분류는 비대칭으로, LLM이 지원·규칙이 미지원이면 재판정(승인이면 하드 실패), 반대면 '분류 확인 필요'로 담당자에게 표시. LLM 루브릭: 역할 '정산 감사관', 결함-조항 일치·분류 근거·안내 정확성·공손함을 각 1~5점."],
- ["7","담당자 검토",["h"],"판정 초안, 근거, 계산 내역, 분류 확인 필요 표시, 메일 초안","모든 건 (자동 승인 없음)","초안대로 확정, 항목을 고쳐서 확정, 반려하고 직접 판정 중에 고릅니다. 고치면 인정 금액과 판정을 코드가 다시 계산합니다. 결정은 사례 메모리에 남아 다음 판정에서 검색됩니다.",null],
- ["8","메일과 마무리",["c","h"],"확정된 판정","확정 후","메일 속 금액·박수·환율은 코드 값으로 채웁니다. 담당자가 발송을 승인해야 발송함에 들어갑니다. 승인이면 입금 예정 금액이 적힌 완료 메일, 정정요청이면 보완 메일을 보내고 재제출을 기다립니다. 재제출은 1단계부터 다시 점검하고 지난 지적사항이 해결됐는지 함께 보여 줍니다.",null],
- ["계획서","계획서 에이전트",["c","l","h"],"활동계획서(학회, 일정, 목적, 소요예산)","활동 전 계획서가 들어올 때","코드가 예산 칸을 분류하고 한도와 일정 일수를 계산합니다. 에이전트는 학회를 목록에서 찾고 없으면 웹을 검색해 원문을 인용하고, 요약과 전공 관련성 의견을 씁니다. 날짜·도시 비교와 확인 사항 문장은 코드가 만듭니다. 담당자가 승인하고 미지원 예산이 있으면 정정 메일을 씁니다.","역할: 계획서 심사 보조, 승인·반려를 권하지 않음. 웹 결과는 문구를 그대로 인용하고, 결과끼리 다르면 '확인 못 함'으로 기록, 날짜를 추측하지 않음. 전공 관련성은 관련 높음·관련 있음·확인 필요 중 하나, 애매하면 확인 필요."]
-];
-document.getElementById("cards").innerHTML=steps.map(([no,t,who,inp,cond,act,pr])=>`<div class="step"><div class="no">${no==="계획서"?"계획서 단계":"정산 "+no+"단계"}</div><h3>${t}</h3><div>${who.map(k=>`<span class="tag ${k}">${T[k]}</span>`).join("")}</div><dl><dt>입력</dt><dd>${inp}</dd><dt>언제</dt><dd>${cond}</dd><dt>하는 일</dt><dd>${act}</dd>${pr?`<div class="pr"><b>프롬프트·기준</b>${pr}</div>`:""}</dl></div>`).join("");
-}
-</script>
 </body>
 </html>
