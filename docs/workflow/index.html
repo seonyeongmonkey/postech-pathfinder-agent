@@ -89,6 +89,12 @@ svg .a.d{stroke-dasharray:5 4}
 @media(max-width:760px){.keep{grid-template-columns:minmax(0,1fr)}}
 .keep div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
 .keep b{display:block;margin-bottom:4px}
+svg .lane{stroke:none}
+svg .lane.g{fill:var(--grey-t);opacity:.45}
+svg .lane.l{fill:var(--teal-t);opacity:.55}
+svg .lane.h{fill:var(--red-t);opacity:.45}
+.roles{margin-bottom:34px}
+.roles h3{margin:0 0 6px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -157,6 +163,96 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 <section class="band" id="claim">
   <div class="wrap">
     <h2>정산 흐름: 보고서와 영수증이 들어오면</h2>
+    <div class="roles">
+      <h3>POVIS에서 누가 무엇을 하나</h3>
+      <p class="mute" style="max-width:76ch;margin:0 0 14px">위 줄은 학생이 POVIS에서 하는 일, 아래 줄은 담당자가 정하는 일입니다. 가운데 줄이 에이전트가 담당자 앞에서 대신 읽고 계산하고 초안을 쓰는 부분입니다. 담당자 칸의 작은 글씨는 에이전트가 없을 때 지금 하는 일입니다.</p>
+      <figure class="flowbox">
+      <svg viewBox="0 0 1000 514" role="img" aria-label="POVIS 정산에서 학생, 에이전트, 담당자가 단계별로 하는 일">
+<defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<text class="lb" x="198.0" y="24" text-anchor="middle" style="font-weight:700;fill:currentColor">활동 전: 계획서</text>
+<text class="lb" x="374.0" y="24" text-anchor="middle" style="font-weight:700;fill:currentColor">정산 신청·접수</text>
+<text class="lb" x="550.0" y="24" text-anchor="middle" style="font-weight:700;fill:currentColor">검토</text>
+<text class="lb" x="726.0" y="24" text-anchor="middle" style="font-weight:700;fill:currentColor">정정·재제출</text>
+<text class="lb" x="902.0" y="24" text-anchor="middle" style="font-weight:700;fill:currentColor">확정·지급</text>
+<rect class="lane g" x="0" y="60" width="1000" height="116" rx="10"/>
+<text class="t" x="52" y="114.0">학생</text><text class="s" x="52" y="132.0">POVIS</text>
+<rect class="n g" x="118" y="70" width="160" height="96" rx="9"/>
+<text class="t" x="198.0" y="114">계획서 제출</text>
+<text class="s" x="198.0" y="133">소요예산 포함</text>
+<rect class="n g" x="294" y="70" width="160" height="96" rx="9"/>
+<text class="t" x="374.0" y="106">보고서 + 영수증</text>
+<text class="s" x="374.0" y="124">POVIS 정산 신청 탭</text>
+<text class="s" x="374.0" y="142">빠진 정보는 골라서 답</text>
+<text class="s" x="550.0" y="122.0">검토 기다림</text>
+<rect class="n g" x="646" y="70" width="160" height="96" rx="9"/>
+<text class="t" x="726.0" y="113">메일 보고 수정해</text>
+<text class="t" x="726.0" y="132">재제출</text>
+<rect class="n g" x="822" y="70" width="160" height="96" rx="9"/>
+<text class="t" x="902.0" y="122">입금 안내 받음</text>
+<rect class="lane l" x="0" y="186" width="1000" height="154" rx="10"/>
+<text class="t" x="52" y="259.0">에이전트</text><text class="s" x="52" y="277.0">보조</text>
+<rect class="n l" x="118" y="196" width="160" height="134" rx="9"/>
+<text class="t" x="198.0" y="241">계획서 요약,</text>
+<text class="t" x="198.0" y="260">확인 사항 표시</text>
+<text class="s" x="198.0" y="279">학회 실재·날짜·도시 비교</text>
+<text class="s" x="198.0" y="296">미지원 예산 항목, 한도</text>
+<rect class="n l" x="294" y="196" width="160" height="134" rx="9"/>
+<text class="t" x="374.0" y="250">접수 점검</text>
+<text class="s" x="374.0" y="270">보고서 표 ↔ 영수증 합계</text>
+<text class="s" x="374.0" y="286">빠진 정보는 학생에게 질문</text>
+<rect class="n l" x="470" y="196" width="160" height="134" rx="9"/>
+<text class="t" x="550.0" y="250">판정 초안 + 검증</text>
+<text class="s" x="550.0" y="270">환율·박수·금액은 코드 계산</text>
+<text class="s" x="550.0" y="286">결함 코드·근거 조항·안내문</text>
+<rect class="n l" x="646" y="196" width="160" height="134" rx="9"/>
+<text class="t" x="726.0" y="250">정정 메일 초안</text>
+<text class="s" x="726.0" y="270">재제출 시 지난 지적</text>
+<text class="s" x="726.0" y="286">해결 여부를 표시</text>
+<rect class="n l" x="822" y="196" width="160" height="134" rx="9"/>
+<text class="t" x="902.0" y="241">최종 환급 보고,</text>
+<text class="t" x="902.0" y="260">완료 메일 초안</text>
+<text class="s" x="902.0" y="279">항목별 환율·인정액</text>
+<text class="s" x="902.0" y="296">입금 예정 금액</text>
+<rect class="lane h" x="0" y="350" width="1000" height="154" rx="10"/>
+<text class="t" x="52" y="423.0">담당자</text><text class="s" x="52" y="441.0">결정</text>
+<rect class="n h" x="118" y="360" width="160" height="134" rx="9"/>
+<text class="t" x="198.0" y="405">초안 보고</text>
+<text class="t" x="198.0" y="424">승인·반려·보류</text>
+<text class="s" x="198.0" y="443">지금: 계획서를 처음부터</text>
+<text class="s" x="198.0" y="460">읽고 학회를 직접 검색</text>
+<rect class="n h" x="294" y="360" width="160" height="134" rx="9"/>
+<text class="t" x="374.0" y="414">접수 확인</text>
+<text class="s" x="374.0" y="434">지금: 빠진 서류를</text>
+<text class="s" x="374.0" y="450">메일로 따로 물음</text>
+<rect class="n h" x="470" y="360" width="160" height="134" rx="9"/>
+<text class="t" x="550.0" y="405">초안·근거 확인,</text>
+<text class="t" x="550.0" y="424">승인·수정·반려</text>
+<text class="s" x="550.0" y="443">지금: 건당 30분, 환율</text>
+<text class="s" x="550.0" y="460">찾기·숙박 기간 판단</text>
+<rect class="n h" x="646" y="360" width="160" height="134" rx="9"/>
+<text class="t" x="726.0" y="414">메일 초안 승인</text>
+<text class="s" x="726.0" y="434">지금: 메일 작성과</text>
+<text class="s" x="726.0" y="450">재검토를 1~2회 반복</text>
+<rect class="n h" x="822" y="360" width="160" height="134" rx="9"/>
+<text class="t" x="902.0" y="414">환급액 확정</text>
+<text class="s" x="902.0" y="434">지금: 합계를</text>
+<text class="s" x="902.0" y="450">다시 계산해 확인</text>
+<path class="a" d="M198.0,166 V194" marker-end="url(#ah3)"/>
+<path class="a" d="M374.0,166 V194" marker-end="url(#ah3)"/>
+<path class="a" d="M198.0,330 V358" marker-end="url(#ah3)"/>
+<path class="a" d="M374.0,330 V358" marker-end="url(#ah3)"/>
+<path class="a" d="M550.0,330 V358" marker-end="url(#ah3)"/>
+<path class="a" d="M726.0,330 V358" marker-end="url(#ah3)"/>
+<path class="a" d="M902.0,330 V358" marker-end="url(#ah3)"/>
+<path class="a" d="M806,427.0 H814 V118.0 H807" marker-end="url(#ah3)"/>
+<path class="a" d="M982,427.0 H990 V118.0 H983" marker-end="url(#ah3)"/>
+<path class="a d" d="M726.0,66 V56 H374.0 V68" marker-end="url(#ah3)"/>
+<text class="lb" x="550.0" y="47" text-anchor="middle">재제출하면 다시 점검</text>
+</svg>
+      </figure>
+      <p class="mute" style="max-width:76ch;margin:12px 0 0;font-size:14px">에이전트는 결정하지 않고 학생에게 메일을 직접 보내지도 않습니다. 학생에게 가는 것은 담당자가 승인한 메일뿐이고, 에이전트가 학생에게 직접 묻는 것은 접수 단계의 빠진 정보 질문뿐입니다. 아래 순서도는 가운데 줄(에이전트)을 펼친 것입니다.</p>
+    </div>
+    <h3>에이전트 안의 흐름</h3>
     <div class="key"><span><span class="tag g">입력</span></span><span><span class="tag c">코드</span>결정적 계산</span><span><span class="tag l">LLM</span>읽고 고르고 쓰기</span><span><span class="tag h">사람</span>결정과 답변</span><span class="mute">점선: 사례 메모리 저장·검색</span></div>
     <figure class="flowbox">
       <svg viewBox="0 0 1000 1050" role="img" aria-label="정산 흐름도: 입력, 빠진 정보 확인, 계산, 판정 에이전트, 인정 금액 계산, 검증과 재판정, 담당자 검토, 메일 발송 승인, 완료 메일 또는 재제출">
