@@ -5,17 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정산 에이전트 워크플로</title>
 <meta name="claude:search" content="바우처 출장비 정산 담당자 보조 AI 에이전트의 워크플로를 그린 설명 페이지입니다. 입력이 들어오면 어떤 조건에서 어떤 단계가 작동하는지, 각 단계를 코드와 LLM과 사람 중 누가 맡는지, 어떤 기준과 프롬프트로 움직이는지를 흐름도와 단계별 카드로 보여 줍니다. 순서도, 아키텍처 설명, 발표용 설명 자료에 해당합니다.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square@0.2.0/index.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--panel:light-dark(#f5f6f8,#161a21);
 --blue:light-dark(#0b4f8a,#5ea8f0);--blue-t:light-dark(#e8f0f8,#14263a);--teal:light-dark(#0f6e66,#4cc7bb);--teal-t:light-dark(#e3f3f1,#12302d);--red:light-dark(#c1121f,#ff5a63);--red-t:light-dark(#fcebec,#3a1519);--grey-t:light-dark(#eceef1,#20252d);--grey:light-dark(#6b7280,#8b93a1)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:64px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
-h1,h2{font-family:"Noto Serif KR",Georgia,serif;line-height:1.2;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 '나눔스퀘어','NanumSquare',system-ui,sans-serif;overflow-x:clip;word-break:keep-all}
+h1,h2{font-family:'나눔스퀘어','NanumSquare',sans-serif;font-weight:800;line-height:1.2;margin:0}
 h1{font-size:clamp(30px,4vw,44px)}
 h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:8px}
 h3{font-size:17px;margin:0 0 4px;line-height:1.4}
@@ -48,9 +46,9 @@ svg .n.g{fill:var(--grey-t);stroke:var(--grey)}
 svg .n.c{fill:var(--blue-t);stroke:var(--blue)}
 svg .n.l{fill:var(--teal-t);stroke:var(--teal)}
 svg .n.h{fill:var(--red-t);stroke:var(--red)}
-svg .t{font:700 14px "Noto Sans KR",sans-serif;fill:currentColor;text-anchor:middle}
-svg .s{font:400 12.5px "Noto Sans KR",sans-serif;fill:var(--mute);text-anchor:middle}
-svg .lb{font:500 12.5px "Noto Sans KR",sans-serif;fill:var(--mute)}
+svg .t{font:700 14px '나눔스퀘어','NanumSquare',sans-serif;fill:currentColor;text-anchor:middle}
+svg .s{font:400 12.5px '나눔스퀘어','NanumSquare',sans-serif;fill:var(--mute);text-anchor:middle}
+svg .lb{font:400 12.5px '나눔스퀘어','NanumSquare',sans-serif;fill:var(--mute)}
 svg .a{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.75}
 svg .a.d{stroke-dasharray:5 4}
 .flowbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:clamp(10px,2vw,22px)}
