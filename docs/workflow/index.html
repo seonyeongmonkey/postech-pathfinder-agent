@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>정산 에이전트 워크플로</title>
-<meta name="claude:search" content="바우처 출장비 정산 담당자 보조 AI 에이전트의 워크플로를 그린 설명 페이지입니다. 입력이 들어오면 어떤 조건에서 어떤 단계가 작동하는지, 각 단계를 코드와 LLM과 사람 중 누가 맡는지, 어떤 기준과 프롬프트로 움직이는지를 흐름도와 단계별 카드로 보여 줍니다. 순서도, 아키텍처 설명 자료에 해당합니다.">
+<meta name="claude:search" content="바우처 출장비 정산 담당자 보조 AI 에이전트의 워크플로를 그린 설명 페이지입니다. 입력이 들어오면 어떤 조건에서 어떤 단계가 작동하는지, 각 단계를 코드와 LLM과 사람 중 누가 맡는지, 어떤 기준과 프롬프트로 움직이는지를 흐름도와 단계별 카드로 보여 줍니다. 학생지원팀·연구지원팀 인터뷰 요약과 주제를 좁힌 이유도 함께 담았습니다. 순서도, 아키텍처 설명 자료에 해당합니다.">
 <link href="https://cdn.jsdelivr.net/npm/@kfonts/nanum-square@0.2.0/index.css" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1217);--ink:light-dark(#10131a,#e8eaee);--mute:light-dark(#596070,#a3a9b4);--line:light-dark(#dfe2e7,#2a2f38);--panel:light-dark(#f5f6f8,#161a21);
@@ -61,6 +61,22 @@ svg .a.d{stroke-dasharray:5 4}
 .step dd{margin:0}
 .step .pr{grid-column:1/-1;background:var(--panel);border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.6}
 .step .pr b{display:block;font-size:13px;color:var(--mute);font-weight:500;margin-bottom:2px}
+.iv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+@media(max-width:860px){.iv{grid-template-columns:minmax(0,1fr)}}
+.ivc{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+.ivc .who{font-size:13px;color:var(--mute);margin-bottom:8px}
+.ivc ul{margin:0;padding-left:1.1em;font-size:15px;display:grid;gap:5px}
+.ivc .big{display:flex;gap:22px;flex-wrap:wrap;margin:4px 0 12px}
+.ivc .big div{font-size:13px;color:var(--mute);line-height:1.3}
+.ivc .big b{display:block;font-size:26px;color:var(--ink);font-weight:800}
+.ivc q{quotes:"“" "”"}
+.pv{display:grid;gap:12px;margin-top:20px}
+.pv .row{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) minmax(0,1fr);gap:16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pv .hd{font-size:13px;color:var(--mute);border-bottom:2px solid var(--line);padding-top:0}
+.pv .row b{font-weight:700}
+.pv .pf{color:var(--blue)}
+@media(max-width:700px){.pv .row{grid-template-columns:minmax(0,1fr)}.pv .hd{display:none}.pv .row span:nth-child(2)::before{content:"연구 출장비: ";color:var(--mute)}.pv .row span:nth-child(3)::before{content:"Pathfinder: ";color:var(--mute)}}
+.next{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--blue-t);font-size:15px;max-width:76ch}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -78,9 +94,55 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </header>
 
-<nav aria-label="섹션"><div class="scroll"><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a></div></nav>
+<nav aria-label="섹션"><div class="scroll"><a href="#bg">배경·인터뷰</a><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a></div></nav>
 
-<section class="band alt" id="claim">
+<section class="band alt" id="bg">
+  <div class="wrap">
+    <h2>배경: 두 팀 인터뷰와 주제 전환</h2>
+    <p class="mute">처음 계획(2026년 11월 29일)은 연구비와 패스파인더를 아우르는 POSTECH 출장비 정산 검증 에이전트였습니다. 학생지원팀과 연구지원팀을 인터뷰한 뒤 Pathfinder 바우처 정산에 집중하고, 연구 출장비는 같은 엔진의 확장 단계로 미뤘습니다.</p>
+    <div class="iv">
+      <div class="ivc">
+        <div class="who">학생지원팀 · Pathfinder 담당자 · 전화 인터뷰</div>
+        <h3>검토 30분, 정정 1~2회, 가장 흔한 건 해외 식비</h3>
+        <div class="big"><div><b>30분</b>검토 1건</div><div><b>1~2회</b>건당 정정 요청</div><div><b>300만 원</b>1회 한도</div></div>
+        <ul>
+          <li>흐름: 학생이 POVIS에 제출 → 담당자 검토 → 고칠 게 있으면 메일 → 재제출. 재제출까지 걸리는 시간은 제각각입니다.</li>
+          <li>자주 나는 오류: 해외 식비(가장 많음), 증빙 누락, 개인 일정 기간의 숙박·식비, 가격·날짜 오류.</li>
+          <li>오래 걸리는 일: 개인 일정과 학회 일정 구분, 영수증마다 결제일 매매기준율 찾기.</li>
+          <li>규칙: 지원 항목 5개(참가비·항공료·숙박비·보험료·국내 교통비), 숙박은 학회 앞뒤 1박까지, 주말 결제는 금요일 환율.</li>
+          <li>가장 많은 문의는 <q>어떤 항목이 지원되나</q>이고, POVIS 정산 화면은 지원 항목만 고를 수 있게 해 두었습니다.</li>
+          <li>사전 점검에 대해: 미지원 항목을 안내해 주면 좋겠고, <q>환율 적용 자동화가 특히 도움이 될 것</q>.</li>
+        </ul>
+      </div>
+      <div class="ivc">
+        <div class="who">연구지원팀 · 연구비 출장비</div>
+        <h3>검토 10~20분, 판단이 필요한 예외가 많음</h3>
+        <div class="big"><div><b>10~20분</b>검토 1건</div><div><b>2,020건</b>여비 사례 자료</div><div><b>58%</b>판단필요·참고 사례</div></div>
+        <ul>
+          <li>출장신청서와 참석 증빙(이름표 등)이 필요합니다.</li>
+          <li>가장 흔한 불인정은 숙식을 제공받았는데 식비를 받는 중복 지급입니다. 학회 프로그램을 읽어 제공 식사를 찾아야 하고, 기내식·조식이 겹치기도 합니다.</li>
+          <li>숙박 1박 25만 원 초과는 지정 숙소면 인정, 아니면 차액 반납. 취소수수료는 대부분 반납입니다.</li>
+          <li>택시·개인카드 결제는 소명자료와 사전 전문기관 협의가 필요합니다. 차량 동승은 소유주만, 유류비는 거리 × 단가입니다.</li>
+          <li>스마트 연구행정 가이드 여비 사례 2,020건: 인정 601, 불인정 255, 판단필요 589, 참고 575.</li>
+          <li>기대 효과: <q>정보와 모든 증빙서류를 검토해야 하는 시간 절감</q>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3 style="margin-top:34px">왜 Pathfinder로 좁혔나</h3>
+    <div class="pv">
+      <div class="row hd"><span></span><span>연구 출장비</span><span class="pf">Pathfinder 바우처</span></div>
+      <div class="row"><b>규칙</b><span>과제별 기준, 지정 숙소, 사전 협의처럼 서류 밖 정보가 필요한 규정이 많습니다.</span><span class="pf">인터뷰로 확정한 6개 조항으로 닫혀 있습니다.</span></div>
+      <div class="row"><b>정답 만들기</b><span>사례의 58%가 판단필요·참고라서, 맞고 틀림을 정할 수 있는 평가 세트를 만들기 어렵습니다.</span><span class="pf">규칙으로 정답을 계산할 수 있어 100건 테스트셋을 만들었습니다. 규칙이 없는 경우(공휴일 환율, 2인 1실)만 담당자확인입니다.</span></div>
+      <div class="row"><b>개선 여지</b><span>연구실 단위로 신청이 반복되고, 검토는 10~20분입니다.</span><span class="pf">절차에 익숙하지 않은 학부생이 신청해서 검토 30분, 정정 1~2회로 재작업이 많습니다.</span></div>
+      <div class="row"><b>품질 측정</b><span>기준선 시간은 있지만 오류 빈도 자료가 사례집 수준입니다.</span><span class="pf">검토 시간, 정정 횟수, 자주 나는 오류가 인터뷰로 확보되어 품질 손실을 숫자로 계산할 수 있습니다.</span></div>
+      <div class="row"><b>원인과 개선안</b><span>예외 판단이 중심이라 양식으로 막을 수 있는 결함이 적습니다.</span><span class="pf">보고서 양식의 식비·현지교통비 칸이 미지원 항목을 부르는 등 양식이 결함 원인이라, 개선안으로 이어집니다.</span></div>
+    </div>
+    <p class="next">연구 출장비는 버리지 않았습니다. 같은 엔진에 규칙 파일(rules_research.yaml)만 바꿔 다음 단계로 확장할 계획이고, 숙식 중복 확인처럼 문서를 읽는 일은 LLM, 반납액 계산은 코드가 맡는 구조가 그대로 쓰입니다.</p>
+  </div>
+</section>
+
+<section class="band" id="claim">
   <div class="wrap">
     <h2>정산 흐름: 보고서와 영수증이 들어오면</h2>
     <div class="key"><span><span class="tag g">입력</span></span><span><span class="tag c">코드</span>결정적 계산</span><span><span class="tag l">LLM</span>읽고 고르고 쓰기</span><span><span class="tag h">사람</span>결정과 답변</span><span class="mute">점선: 사례 메모리 저장·검색</span></div>
@@ -166,7 +228,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<section class="band" id="plan">
+<section class="band alt" id="plan">
   <div class="wrap">
     <h2>계획서 흐름: 활동 전, 심사를 돕습니다</h2>
     <p class="mute">승인 여부는 담당자의 심사라서 에이전트는 권하지 않고, 담당자가 계획서를 읽기 전에 확인할 점을 모아 줍니다.</p>
@@ -206,7 +268,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </section>
 
-<section class="band alt" id="steps">
+<section class="band" id="steps">
   <div class="wrap">
     <h2>단계별로: 무엇이 들어오면, 어떤 조건에서, 무엇이 어떤 기준으로 작동하나</h2>
     <div class="steps" id="cards"></div>
