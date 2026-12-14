@@ -77,6 +77,18 @@ svg .a.d{stroke-dasharray:5 4}
 .pv .pf{color:var(--blue)}
 @media(max-width:700px){.pv .row{grid-template-columns:minmax(0,1fr)}.pv .hd{display:none}.pv .row span:nth-child(2)::before{content:"연구 출장비: ";color:var(--mute)}.pv .row span:nth-child(3)::before{content:"Pathfinder: ";color:var(--mute)}}
 .next{margin-top:18px;padding:14px 16px;border-radius:10px;background:var(--blue-t);font-size:15px;max-width:76ch}
+.dt{display:grid;margin-top:20px}
+.dt .row{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px}
+.dt .hd{font-size:13px;color:var(--mute);border-bottom:2px solid var(--line);padding-top:0}
+.dt .row b{font-weight:700}
+.dt code{font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:0 5px}
+.dt .rl{color:var(--blue)}
+.dt small{display:block;color:var(--mute);font-size:13px;margin-top:3px}
+@media(max-width:760px){.dt .row{grid-template-columns:minmax(0,1fr)}.dt .hd{display:none}.dt .row span:nth-child(2)::before{content:"지금: ";color:var(--mute)}.dt .row span:nth-child(3)::before{content:"실제 데이터: ";color:var(--mute)}}
+.keep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+@media(max-width:760px){.keep{grid-template-columns:minmax(0,1fr)}}
+.keep div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:15px}
+.keep b{display:block;margin-bottom:4px}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -94,7 +106,7 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </header>
 
-<nav aria-label="섹션"><div class="scroll"><a href="#bg">배경·인터뷰</a><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a></div></nav>
+<nav aria-label="섹션"><div class="scroll"><a href="#bg">배경·인터뷰</a><a href="#claim">정산 흐름</a><a href="#plan">계획서 흐름</a><a href="#steps">단계별 기준과 프롬프트</a><a href="#data">데이터</a></div></nav>
 
 <section class="band alt" id="bg">
   <div class="wrap">
@@ -275,6 +287,48 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
   </div>
 </section>
 
+
+<section class="band alt" id="data">
+  <div class="wrap">
+    <h2>데이터: 지금 무엇을 넣고, 실제 데이터면 무엇을 바꾸나</h2>
+    <p class="mute">지금은 모두 합성 데이터입니다. 실제 서류로 바꿀 때 바뀌는 것은 대부분 데이터를 읽어 오는 곳이고, 판정 규칙·계산 코드·검증자는 그대로 씁니다.</p>
+    <div class="dt">
+      <div class="row hd"><span></span><span>지금 넣는 데이터</span><span class="rl">실제 데이터를 쓴다면</span></div>
+      <div class="row"><b>정산 신청<br>(보고서 표 + 영수증)</b>
+        <span>테스트셋 엑셀 100건의 <code>신청건</code> 시트(학회 기간, 출발·복귀일, 일정 변경, 사유서)와 <code>신청항목</code> 시트(영수증 번호, 칸 이름, 내역, 결제일, 통화, 금액, 신청 원화, 증빙, 체크인·아웃, 비고). 기본 60 + 고난도 40건.<small>자유 서술 세트 25건은 이 100건에서 내역만 사람이 쓰듯 바꾼 것입니다. 화면에서는 같은 열의 xlsx·csv를 올립니다(예시 7개).</small></span>
+        <span class="rl">POVIS 정산 신청 탭의 실제 파일을 읽습니다. 보고서는 HWP·PDF에서 소요비용 표를 뽑고, 영수증은 PDF·사진에서 LLM이 날짜·통화·금액·영수증 번호를 뽑아 같은 열로 만듭니다. 보고서 표와 영수증 합계가 다르면 학생에게 먼저 묻습니다.<small>HWP·PDF 파서와 영수증 추출은 아직 만드는 중입니다.</small></span></div>
+      <div class="row"><b>환율</b>
+        <span>테스트셋의 <code>환율표</code> 시트. 고시일·통화별 매매기준율이고 값은 가상입니다.</span>
+        <span class="rl">한국은행 ECOS 매매기준율을 결제일·통화로 조회합니다. 환율표를 읽는 부분만 바꾸면 되고, 주말→금요일, 엔화 100엔 단위, 원 단위 사사오입 계산은 그대로입니다.</span></div>
+      <div class="row"><b>규칙</b>
+        <span><code>config/rules.yaml</code>: 조항 PF-R1~R6, 지원 항목, 300만 원 한도, 숙박 기간, 양식 칸 매핑, 국내 교통 키워드, 공휴일(2026-12-25 하나).</span>
+        <span class="rl">학생지원팀 확정본으로 갱신합니다. 공휴일 결제 환율과 2인 1실 분담이 정해지면 D6(담당자확인)에서 규칙으로 옮기고, 공휴일은 달력 전체를 넣습니다.</span></div>
+      <div class="row"><b>활동계획서</b>
+        <span><code>data/samples/plans.yaml</code>의 합성 계획서 7건(가상 학생). 학과·학년, 학회명·개최지·기간, 출국·귀국일, 목적, 소요예산 칸별 금액.</span>
+        <span class="rl">학생이 낸 계획서 HWP·PDF에서 같은 항목을 뽑습니다(계획서 파서). 양식이 바뀌면 칸 매핑만 고칩니다.</span></div>
+      <div class="row"><b>학회 정보</b>
+        <span>가상 학회 목록 <code>conferences.yaml</code>(테스트셋 학회는 가상이라 검색되지 않음)과 웹 검색(DuckDuckGo, 학회 이름만 보냄).</span>
+        <span class="rl">가상 목록을 빼고 웹 검색만 씁니다. 날짜·도시 비교는 지금처럼 코드가 합니다.</span></div>
+      <div class="row"><b>과거 사례</b>
+        <span>데모 중 담당자가 누른 결정이 SQLite에 쌓여 사례 메모리가 됩니다.</span>
+        <span class="rl">섀도 런 기간의 실제 담당자 결정을 쌓습니다. 에이전트 판정과 담당자 결정이 같은지(staff_agreed)가 함께 남습니다.</span></div>
+      <div class="row"><b>정답(채점 기준)</b>
+        <span>테스트셋의 <code>정답_항목</code>·<code>정답_신청건</code> 시트. 평가에만 쓰고 에이전트에게는 주지 않습니다.</span>
+        <span class="rl">실제 서류에는 정답이 없으므로 담당자 결정을 기준으로 삼습니다. 일정 기간 에이전트를 옆에서만 돌리고(섀도 런) 담당자와의 일치율(kappa), 잘못된 승인 수를 잽니다.</span></div>
+      <div class="row"><b>손실 파라미터</b>
+        <span><code>config/loss.yaml</code>: 검토 30분(인터뷰), 정정 처리 15분·환수 60분·에이전트 보조 검토 10분(가정).</span>
+        <span class="rl">섀도 런에서 담당자 검토·정정 시간을 실측해 가정값을 바꿉니다.</span></div>
+      <div class="row"><b>LLM과 기록</b>
+        <span>OpenAI gpt-4o-mini를 부르고, Langfuse 기록은 켤 때만 보냅니다. 합성 데이터라 외부로 나가도 됩니다.</span>
+        <span class="rl">실제 영수증에는 이름·카드 번호 같은 개인정보가 있어 교외 반출이 어렵습니다. 교내 GPU의 로컬 모델(vLLM, AIR센터 Agent Hub)로 바꾸고(<code>config/models.yaml</code>의 local 항목), 기록도 교내에 두며, LLM에 보내기 전에 이름·학번을 가립니다. 시작 전에 학생지원팀과 협의합니다.</span></div>
+    </div>
+    <div class="keep">
+      <div><b>그대로 두는 것</b>판정 규칙과 결함 우선순위, 금액·환율·박수 계산 코드, 검증자, 담당자 승인 단계</div>
+      <div><b>바꾸는 것</b>읽어 오는 곳(파서, 환율 조회, 학회 검색), 규칙 파일 내용, 모델 위치</div>
+      <div><b>새로 필요한 것</b>학생지원팀 협의, 섀도 런 기간의 담당자 결정 기록</div>
+    </div>
+  </div>
+</section>
 
 <footer class="band"><div class="wrap">합성 데이터와 가상 환율만 씁니다. 학생 메일은 실제로 보내지 않고 발송함에 기록합니다. 저장소: github.com/seonyeongmonkey/postech-pathfinder-agent</div></footer>
 
