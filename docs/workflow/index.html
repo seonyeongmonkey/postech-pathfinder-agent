@@ -95,6 +95,18 @@ svg .lane.l{fill:var(--teal-t);opacity:.55}
 svg .lane.h{fill:var(--red-t);opacity:.45}
 .roles{margin-bottom:34px}
 .roles h3{margin:0 0 6px}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+@media(max-width:760px){.chips{grid-template-columns:minmax(0,1fr)}}
+.chips div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:14px;color:var(--mute)}
+.chips b{display:block;color:var(--ink);font-size:15px}
+.cand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+@media(max-width:760px){.cand{grid-template-columns:minmax(0,1fr)}}
+.cd{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:16px 18px;font-size:15px}
+.cd h4{margin:8px 0 6px;font-size:17px}
+.cd p{margin:0 0 8px}
+.cd .dv{background:var(--panel);border-radius:8px;padding:10px 12px;margin:0;font-size:14px}
+.lv{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.lv.ok{background:var(--teal-t);color:var(--teal)}.lv.mid{background:var(--blue-t);color:var(--blue)}.lv.hard{background:var(--red-t);color:var(--red)}
 footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 </style>
 </head>
@@ -386,43 +398,34 @@ footer{border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
 
 <section class="band alt" id="data">
   <div class="wrap">
-    <h2>데이터: 지금 무엇을 넣고, 실제 데이터면 무엇을 바꾸나</h2>
-    <p class="mute">지금은 모두 합성 데이터입니다. 실제 서류로 바꿀 때 바뀌는 것은 대부분 데이터를 읽어 오는 곳이고, 판정 규칙·계산 코드·검증자는 그대로 씁니다.</p>
-    <div class="dt">
-      <div class="row hd"><span></span><span>지금 넣는 데이터</span><span class="rl">실제 데이터를 쓴다면</span></div>
-      <div class="row"><b>정산 신청<br>(보고서 표 + 영수증)</b>
-        <span>테스트셋 엑셀 100건의 <code>신청건</code> 시트(학회 기간, 출발·복귀일, 일정 변경, 사유서)와 <code>신청항목</code> 시트(영수증 번호, 칸 이름, 내역, 결제일, 통화, 금액, 신청 원화, 증빙, 체크인·아웃, 비고). 기본 60 + 고난도 40건.<small>자유 서술 세트 25건은 이 100건에서 내역만 사람이 쓰듯 바꾼 것입니다. 화면에서는 같은 열의 xlsx·csv를 올립니다(예시 7개).</small></span>
-        <span class="rl">POVIS 정산 신청 탭의 실제 파일을 읽습니다. 보고서는 HWP·PDF에서 소요비용 표를 뽑고, 영수증은 PDF·사진에서 LLM이 날짜·통화·금액·영수증 번호를 뽑아 같은 열로 만듭니다. 보고서 표와 영수증 합계가 다르면 학생에게 먼저 묻습니다.<small>HWP·PDF 파서와 영수증 추출은 아직 만드는 중입니다.</small></span></div>
-      <div class="row"><b>환율</b>
-        <span>테스트셋의 <code>환율표</code> 시트. 고시일·통화별 매매기준율이고 값은 가상입니다.</span>
-        <span class="rl">한국은행 ECOS 매매기준율을 결제일·통화로 조회합니다. 환율표를 읽는 부분만 바꾸면 되고, 주말→금요일, 엔화 100엔 단위, 원 단위 사사오입 계산은 그대로입니다.</span></div>
-      <div class="row"><b>규칙</b>
-        <span><code>config/rules.yaml</code>: 조항 PF-R1~R6, 지원 항목, 300만 원 한도, 숙박 기간, 양식 칸 매핑, 국내 교통 키워드, 공휴일(2026-12-25 하나).</span>
-        <span class="rl">학생지원팀 확정본으로 갱신합니다. 공휴일 결제 환율과 2인 1실 분담이 정해지면 D6(담당자확인)에서 규칙으로 옮기고, 공휴일은 달력 전체를 넣습니다.</span></div>
-      <div class="row"><b>활동계획서</b>
-        <span><code>data/samples/plans.yaml</code>의 합성 계획서 7건(가상 학생). 학과·학년, 학회명·개최지·기간, 출국·귀국일, 목적, 소요예산 칸별 금액.</span>
-        <span class="rl">학생이 낸 계획서 HWP·PDF에서 같은 항목을 뽑습니다(계획서 파서). 양식이 바뀌면 칸 매핑만 고칩니다.</span></div>
-      <div class="row"><b>학회 정보</b>
-        <span>가상 학회 목록 <code>conferences.yaml</code>(테스트셋 학회는 가상이라 검색되지 않음)과 웹 검색(DuckDuckGo, 학회 이름만 보냄).</span>
-        <span class="rl">가상 목록을 빼고 웹 검색만 씁니다. 날짜·도시 비교는 지금처럼 코드가 합니다.</span></div>
-      <div class="row"><b>과거 사례</b>
-        <span>데모 중 담당자가 누른 결정이 SQLite에 쌓여 사례 메모리가 됩니다.</span>
-        <span class="rl">섀도 런 기간의 실제 담당자 결정을 쌓습니다. 에이전트 판정과 담당자 결정이 같은지(staff_agreed)가 함께 남습니다.</span></div>
-      <div class="row"><b>정답(채점 기준)</b>
-        <span>테스트셋의 <code>정답_항목</code>·<code>정답_신청건</code> 시트. 평가에만 쓰고 에이전트에게는 주지 않습니다.</span>
-        <span class="rl">실제 서류에는 정답이 없으므로 담당자 결정을 기준으로 삼습니다. 일정 기간 에이전트를 옆에서만 돌리고(섀도 런) 담당자와의 일치율(kappa), 잘못된 승인 수를 잽니다.</span></div>
-      <div class="row"><b>손실 파라미터</b>
-        <span><code>config/loss.yaml</code>: 검토 30분(인터뷰), 정정 처리 15분·환수 60분·에이전트 보조 검토 10분(가정).</span>
-        <span class="rl">섀도 런에서 담당자 검토·정정 시간을 실측해 가정값을 바꿉니다.</span></div>
-      <div class="row"><b>LLM과 기록</b>
-        <span>OpenAI gpt-4o-mini를 부르고, Langfuse 기록은 켤 때만 보냅니다. 합성 데이터라 외부로 나가도 됩니다.</span>
-        <span class="rl">실제 영수증에는 이름·카드 번호 같은 개인정보가 있어 교외 반출이 어렵습니다. 교내 GPU의 로컬 모델(vLLM, AIR센터 Agent Hub)로 바꾸고(<code>config/models.yaml</code>의 local 항목), 기록도 교내에 두며, LLM에 보내기 전에 이름·학번을 가립니다. 시작 전에 학생지원팀과 협의합니다.</span></div>
+    <h2>데이터: 지금 넣는 것과 실제 데이터로 바꿀 후보</h2>
+    <h3 style="margin-top:22px">지금 넣는 데이터 (모두 합성)</h3>
+    <div class="chips">
+      <div><b>정산 신청 100건</b>테스트셋 엑셀의 신청건·신청항목 시트 (+ 내역만 바꾼 자유 서술 25건)</div>
+      <div><b>환율표</b>테스트셋의 가상 매매기준율</div>
+      <div><b>규칙</b>rules.yaml의 PF-R1~R6, 공휴일 1일</div>
+      <div><b>활동계획서 7건</b>plans.yaml, 가상 학생</div>
+      <div><b>학회 정보</b>가상 학회 목록 + 웹 검색</div>
+      <div><b>정답</b>테스트셋 정답 시트 (채점에만 사용)</div>
     </div>
-    <div class="keep">
-      <div><b>그대로 두는 것</b>판정 규칙과 결함 우선순위, 금액·환율·박수 계산 코드, 검증자, 담당자 승인 단계</div>
-      <div><b>바꾸는 것</b>읽어 오는 곳(파서, 환율 조회, 학회 검색), 규칙 파일 내용, 모델 위치</div>
-      <div><b>새로 필요한 것</b>학생지원팀 협의, 섀도 런 기간의 담당자 결정 기록</div>
+
+    <h3 style="margin-top:34px">실제 데이터로 바꿀 수 있는 후보</h3>
+    <p class="mute" style="max-width:76ch;margin:0 0 4px">개인정보가 없고 공개된 것부터 바꾸는 순서입니다. 뒤로 갈수록 효과는 크지만 학생지원팀 협의가 필요합니다.</p>
+    <div class="cand">
+      <div class="cd"><span class="lv ok">바로 가능</span><h4>환율과 공휴일</h4>
+        <p>한국은행 ECOS 매매기준율(무료 인증키)과 공공데이터포털 공휴일 정보로 가상 환율표를 바꿉니다. 계산 코드는 그대로이고 읽어 오는 곳만 바뀝니다.</p>
+        <p class="dv">디벨롭: 테스트셋 금액을 실제 환율로 다시 계산해 정답을 갱신하고, 인터뷰의 '환율 찾기가 번거롭다'를 실제로 줄이는지 보여 줍니다. 공휴일에 고시가 없는 날이 실제로 얼마나 생기는지 세어 D6 규칙을 정하자고 제안할 근거가 됩니다.</p></div>
+      <div class="cd"><span class="lv ok">바로 가능</span><h4>실제 양식과 실제 학회</h4>
+        <p>data/forms의 실제 활동보고서 HWP 양식에 가상 내용을 채워 넣고, 계획서의 학회는 실제로 열리는 학회로 바꿉니다.</p>
+        <p class="dv">디벨롭: 남아 있는 HWP·PDF 파서를 실제 양식으로 만들고 검증합니다. 학회 확인은 가상 목록을 빼고 웹 검색만으로 날짜·도시가 맞는지 잡는지 측정합니다.</p></div>
+      <div class="cd"><span class="lv mid">협의 필요</span><h4>학생지원팀의 집계 통계</h4>
+        <p>개인 서류 대신 지난 학기 정정 사유별 건수, 1차 통과율, 정정 횟수 같은 숫자만 받습니다. 개인정보가 없어 받기 쉽습니다.</p>
+        <p class="dv">디벨롭: 합성 테스트셋의 결함 비율을 실제 분포에 맞추고, 파레토와 품질 손실 계산의 기준선을 가정값에서 실측값으로 바꿉니다. 품질 분석의 설득력이 가장 크게 오르는 후보입니다.</p></div>
+      <div class="cd"><span class="lv hard">장기</span><h4>실제 정산 서류와 담당자 결정</h4>
+        <p>이름·카드 번호가 있어 교외 반출이 어렵습니다. 교내 GPU의 로컬 모델(vLLM)로 돌리고 이름·학번을 가린 뒤에만 씁니다.</p>
+        <p class="dv">디벨롭: 일정 기간 에이전트를 옆에서만 돌리는 섀도 런으로 담당자 결정과의 일치율(kappa), 검토 시간을 잽니다. 이 단계부터 정답 시트 대신 담당자 결정이 기준이 됩니다.</p></div>
     </div>
+    <p class="next">텀프로젝트 기간에는 앞의 두 후보(환율·공휴일, 실제 양식·학회)를 적용하고, 세 번째(집계 통계)를 학생지원팀에 요청하는 것을 권합니다. 네 번째는 확장 계획으로 보고서에 적습니다.</p>
   </div>
 </section>
 
