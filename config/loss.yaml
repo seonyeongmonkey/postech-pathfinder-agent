@@ -5,3 +5,10 @@ baseline_corrections_per_claim: [1, 2]   # 정정 횟수/건 (인터뷰)
 staff_correction_min: 15         # 정정 메일 작성 + 재검토 (가정)
 recovery_min: 60                 # 잘못된 승인 사후 환수 처리 (가정)
 agent_assisted_review_min: 10    # 에이전트 초안 확인 시 담당자 검토 시간 (가정, 측정 예정)
+
+# 고객(학생) 지표: 정산 리드타임 = 제출 → 환급액 확정 (일). 손실 계산과 별도 지표 (2026-12-15 결정)
+# 학생 대기 시간을 포함한다. 값은 모두 가정이며 섀도 런·담당자 확인으로 갱신한다.
+lead_time:
+  queue_days: 2            # 제출 후 담당자 첫 검토까지 (가정)
+  student_reply_days: 3    # 정정 메일 → 학생 재제출 (인터뷰: 편차 큼, 가정)
+  staff_recheck_days: 1    # 재제출 → 담당자 재검토 (가정)
