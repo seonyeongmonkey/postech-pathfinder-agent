@@ -1,0 +1,314 @@
+{
+  "mode": "agent+verifier",
+  "strict": false,
+  "set": "freetext",
+  "metrics": {
+    "전체": {
+      "n_claims": 25,
+      "verdict_accuracy": 0.88,
+      "verdict_correct": 22,
+      "confusion": {
+        "승인": {
+          "승인": 11,
+          "정정요청": 0,
+          "담당자확인": 1
+        },
+        "정정요청": {
+          "승인": 1,
+          "정정요청": 11,
+          "담당자확인": 1
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 0
+        }
+      },
+      "false_approvals": 1,
+      "false_approval_rate": 0.04,
+      "false_approval_ids": [
+        "FT-18"
+      ],
+      "false_corrections": 0,
+      "false_correction_rate": 0.0,
+      "false_correction_ids": [],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.08,
+      "pred_verdicts": {
+        "승인": 12,
+        "담당자확인": 2,
+        "정정요청": 11
+      },
+      "defect_set_match": 23,
+      "n_lines": 114,
+      "category_accuracy": 0.9824561403508771,
+      "line_allowed_exact": 0.9824561403508771,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 12,
+          "fp": 1,
+          "fn": 1,
+          "precision": 0.9230769230769231,
+          "recall": 0.9230769230769231
+        },
+        "D2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D3": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D4": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 0.92,
+      "total_exact_rate_excl_d6": 0.92,
+      "total_abs_error_krw": 323241,
+      "over_payment_krw": 305241,
+      "under_payment_krw": 18000
+    }
+  },
+  "run_stats": {
+    "n": 25,
+    "errors": [],
+    "cost_usd_total": 0.031189949999999998,
+    "cost_usd_per_claim": 0.001247598,
+    "latency_s_mean": 13.74604346800479,
+    "latency_s_p95": 20.358490399987204,
+    "llm_calls_mean": 3.72,
+    "prompt_tokens": 264133,
+    "completion_tokens": 15086,
+    "tool_calls": {
+      "inspect_lines": 27,
+      "submit_decision": 33,
+      "search_rules": 1
+    },
+    "actual_models": {
+      "gpt-4o-mini-2024-07-18": 93
+    }
+  },
+  "verifier_stats": {
+    "first_pass": 19,
+    "rejudge_distribution": {
+      "0": 19,
+      "1": 4,
+      "2": 2
+    },
+    "escalated": [
+      "FT-02",
+      "FT-21"
+    ],
+    "fixed_by_rejudge": [
+      "FT-04",
+      "FT-06",
+      "FT-08",
+      "FT-10"
+    ],
+    "broken_by_rejudge": [
+      "FT-21"
+    ],
+    "first_wrong_flagged": [
+      "FT-02",
+      "FT-04",
+      "FT-06",
+      "FT-08",
+      "FT-10"
+    ],
+    "first_wrong_passed": [
+      "FT-18"
+    ],
+    "first_wrong_with_code_issue": [
+      "FT-02",
+      "FT-04",
+      "FT-06",
+      "FT-08",
+      "FT-10"
+    ],
+    "category_flagged": [
+      "FT-13",
+      "FT-14",
+      "FT-15",
+      "FT-16",
+      "FT-17",
+      "FT-19",
+      "FT-20",
+      "FT-22",
+      "FT-23",
+      "FT-24",
+      "FT-25"
+    ]
+  },
+  "first_decision_metrics": {
+    "n_claims": 25,
+    "verdict_accuracy": 0.76,
+    "verdict_correct": 19,
+    "confusion": {
+      "승인": {
+        "승인": 7,
+        "정정요청": 5,
+        "담당자확인": 0
+      },
+      "정정요청": {
+        "승인": 1,
+        "정정요청": 12,
+        "담당자확인": 0
+      },
+      "담당자확인": {
+        "승인": 0,
+        "정정요청": 0,
+        "담당자확인": 0
+      }
+    },
+    "false_approvals": 1,
+    "false_approval_rate": 0.04,
+    "false_approval_ids": [
+      "FT-18"
+    ],
+    "false_corrections": 5,
+    "false_correction_rate": 0.2,
+    "false_correction_ids": [
+      "FT-02",
+      "FT-04",
+      "FT-06",
+      "FT-08",
+      "FT-10"
+    ],
+    "missed_escalation_ids": [],
+    "staff_check_ratio": 0.0,
+    "pred_verdicts": {
+      "승인": 8,
+      "정정요청": 17
+    },
+    "defect_set_match": 19,
+    "n_lines": 114,
+    "category_accuracy": 0.9649122807017544,
+    "line_allowed_exact": 0.9473684210526315,
+    "defect_code_pr": {
+      "D1": {
+        "tp": 12,
+        "fp": 5,
+        "fn": 1,
+        "precision": 0.7058823529411765,
+        "recall": 0.9230769230769231
+      },
+      "D2": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "D3": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "D4": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "D5": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      },
+      "D6": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 0,
+        "precision": null,
+        "recall": null
+      }
+    },
+    "citation_accuracy": 1.0,
+    "total_exact_rate": 0.76,
+    "total_exact_rate_excl_d6": 0.76,
+    "total_abs_error_krw": 1766537,
+    "over_payment_krw": 305241,
+    "under_payment_krw": 1461296
+  },
+  "mismatches": [
+    {
+      "claim_id": "FT-02",
+      "set": "자유서술",
+      "line_no": 4,
+      "item": "기타",
+      "detail": "Allianz Travel 해외 여행자 플랜 (7일)",
+      "pred_category": "보험료",
+      "gold_category": "보험료",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 18000,
+      "pred_verdict": "담당자확인",
+      "gold_verdict": "승인",
+      "rationale": "내역이 해외 여행자 보험으로 분류되어 보험료로 인정되지만 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "FT-18",
+      "set": "자유서술",
+      "line_no": 1,
+      "item": "참가비",
+      "detail": "학회 갈라 디너 티켓",
+      "pred_category": "참가비",
+      "gold_category": "식비",
+      "pred_code": "",
+      "gold_code": "D1",
+      "pred_allowed": 305241,
+      "gold_allowed": 0,
+      "pred_verdict": "승인",
+      "gold_verdict": "정정요청",
+      "rationale": "학회 갈라 디너 티켓은 등록비와 관련된 비용이므로 참가비로 분류됩니다."
+    },
+    {
+      "claim_id": "FT-21",
+      "set": "자유서술",
+      "line_no": 5,
+      "item": "국내교통비",
+      "detail": "서울역 물품 보관함 이용료",
+      "pred_category": "국내교통비",
+      "gold_category": "기타",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "담당자확인",
+      "gold_verdict": "정정요청",
+      "rationale": "내역이 서울역 물품 보관함 이용료로 국내교통비가 아닌 기타로 분류됩니다."
+    }
+  ]
+}

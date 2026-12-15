@@ -81,3 +81,20 @@ def test_stricter_category_is_flag_not_issue():
     assert [(f.line_no, f.kind) for f in category_flags(c, calcs, d)] == [(1, "분류 확인 필요")]
     v = asyncio.run(ClaimVerifier(use_llm=False).evaluate(c, calcs, d))
     assert v.passed and len(v.category_flags) == 1
+
+
+def test_blind_category_is_reference_both_directions():
+    """칸 가림 분류가 있으면 그것이 분류 기준이다: 지원↔미지원이 어긋나면 양방향 불일치, 승인이면 하드 실패."""
+    c, calcs = _claim()
+    good = rules_decide(c, calcs)
+    for no in calcs:
+        calcs[no].blind_category = {1: "참가비", 2: "기타", 3: "참가비", 4: "참가비"}[no]
+    _, hard, issues = code_check(c, calcs, good)
+    kinds = {(i.line_no, i.kind) for i in issues}
+    assert (2, "분류") in kinds          # 판정 항공료(지원) vs 칸 가림 기타(미지원)
+    assert (3, "분류(칸 가림)") in kinds  # 판정 기타(미지원) vs 칸 가림 참가비(지원)
+    assert not hard                      # 정정요청 초안이므로 하드 실패는 아님
+
+    for no in calcs:                     # 칸 가림이 판정과 같으면 규칙 분류와 달라도 불일치가 아니다
+        calcs[no].blind_category = next(j.category for j in good.lines if j.line_no == no)
+    assert code_check(c, calcs, good)[2] == []

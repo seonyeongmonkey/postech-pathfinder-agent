@@ -69,6 +69,8 @@ class LineCalc(BaseModel):
     transport_hint: str | None = None       # 교통 키워드 분류 근거 (예: "국내교통비(키워드: 포항)")
     category_hint: str | None = None        # 결정적 분류 결과 (rules 모드 분류)
     category_basis: str | None = None       # 분류 근거
+    blind_category: str | None = None       # 칸 이름을 가리고 내역만 본 LLM 분류 (tools/blind_classify.py)
+    blind_reason: str | None = None
 
 
 class LineJudgement(BaseModel):

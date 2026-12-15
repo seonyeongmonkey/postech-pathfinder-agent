@@ -345,6 +345,12 @@ def main() -> None:
                  f"{', PRD 규칙(코드 불일치 허용)' if args.prd_rule else ', 코드 불일치 시 실패'}, {args.set})")
     else:
         raise SystemExit(f"--mode {args.mode} 는 이후 마일스톤에서 구현합니다.")
+    if args.mode != "rules":
+        from pathfinder.agents.judge.agent import blind_enabled
+
+        if blind_enabled():  # 칸 가림 분류 사용 (2026-12-16). PF_BLIND=0 이면 이전 방식
+            tag = tag.replace(f"_{args.set}", f"_blind_{args.set}")
+            label += " + 칸 가림 분류"
 
     rules = load_rules(strict=args.strict)
     by_set = {"전체": compute_metrics(rows, rules)}

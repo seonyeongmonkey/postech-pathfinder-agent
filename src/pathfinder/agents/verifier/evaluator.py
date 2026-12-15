@@ -82,17 +82,31 @@ def _category_checks(
     for j in decision.lines:
         line, calc = by_no[j.line_no], calcs[j.line_no]
         hint = calc.category_hint or line.item
-        if (calc.category_basis or "").startswith(UNSURE_BASIS):
-            continue
         llm_ok, rule_ok = j.category in rules.supported_items, hint in rules.supported_items
+        unsure = (calc.category_basis or "").startswith(UNSURE_BASIS)
         reason = f"규칙 분류 근거: {calc.category_basis} (내역 '{line.detail}')"
+        if rule_ok and not llm_ok and not unsure:
+            flags.append(CodeIssue(line_no=j.line_no, kind="분류 확인 필요", submitted=j.category, expected=hint,
+                                   reason=reason + ". 판정은 내역 기준 분류를 따랐습니다."))
+        blind = calc.blind_category if line.claimed_krw >= 0 else None
+        if blind:
+            # 칸 가림 분류(내역만 본 LLM 분류)가 있으면 그것을 분류 기준으로 삼는다 (2026-12-16).
+            # 규칙 분류는 칸 이름을 믿어 자유 서술에서 틀리고, 칸 가림 분류는 두 세트 592줄 중 589줄이 정답과 같았다(틀린 3줄은 환불).
+            # 환불 줄은 칸 가림 분류를 쓰지 않고 아래 규칙 기준으로 본다.
+            checks += 1
+            if llm_ok != (blind in rules.supported_items):
+                issues.append(CodeIssue(
+                    line_no=j.line_no, kind="분류" if llm_ok else "분류(칸 가림)", submitted=j.category, expected=blind,
+                    reason=(f"칸 이름을 가리고 내역 '{line.detail}'만 보면 '{blind}'입니다({calc.blind_reason or ''}). "
+                            "칸 이름은 학생이 고른 것이므로 근거가 아닙니다. 내역을 다시 읽고 분류와 결함 코드를 함께 고치십시오"),
+                ))
+            continue
+        if unsure:
+            continue
         if llm_ok and not rule_ok:
             checks += 1
             issues.append(CodeIssue(line_no=j.line_no, kind="분류", submitted=j.category, expected=hint, reason=reason))
-        elif rule_ok and not llm_ok:
-            flags.append(CodeIssue(line_no=j.line_no, kind="분류 확인 필요", submitted=j.category, expected=hint,
-                                   reason=reason + ". 판정은 내역 기준 분류를 따랐습니다."))
-        else:
+        elif llm_ok == rule_ok:
             checks += 1
     return checks, issues, flags
 

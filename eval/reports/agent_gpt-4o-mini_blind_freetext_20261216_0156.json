@@ -1,0 +1,255 @@
+{
+  "mode": "agent",
+  "strict": false,
+  "set": "freetext",
+  "metrics": {
+    "전체": {
+      "n_claims": 25,
+      "verdict_accuracy": 0.72,
+      "verdict_correct": 18,
+      "confusion": {
+        "승인": {
+          "승인": 6,
+          "정정요청": 6,
+          "담당자확인": 0
+        },
+        "정정요청": {
+          "승인": 1,
+          "정정요청": 12,
+          "담당자확인": 0
+        },
+        "담당자확인": {
+          "승인": 0,
+          "정정요청": 0,
+          "담당자확인": 0
+        }
+      },
+      "false_approvals": 1,
+      "false_approval_rate": 0.04,
+      "false_approval_ids": [
+        "FT-18"
+      ],
+      "false_corrections": 6,
+      "false_correction_rate": 0.24,
+      "false_correction_ids": [
+        "FT-02",
+        "FT-03",
+        "FT-04",
+        "FT-06",
+        "FT-08",
+        "FT-10"
+      ],
+      "missed_escalation_ids": [],
+      "staff_check_ratio": 0.0,
+      "pred_verdicts": {
+        "승인": 7,
+        "정정요청": 18
+      },
+      "defect_set_match": 18,
+      "n_lines": 114,
+      "category_accuracy": 0.9736842105263158,
+      "line_allowed_exact": 0.9385964912280702,
+      "defect_code_pr": {
+        "D1": {
+          "tp": 12,
+          "fp": 6,
+          "fn": 1,
+          "precision": 0.6666666666666666,
+          "recall": 0.9230769230769231
+        },
+        "D2": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D3": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D4": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D5": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        },
+        "D6": {
+          "tp": 0,
+          "fp": 0,
+          "fn": 0,
+          "precision": null,
+          "recall": null
+        }
+      },
+      "citation_accuracy": 1.0,
+      "total_exact_rate": 0.72,
+      "total_exact_rate_excl_d6": 0.72,
+      "total_abs_error_krw": 2186537,
+      "over_payment_krw": 305241,
+      "under_payment_krw": 1881296
+    }
+  },
+  "run_stats": {
+    "n": 25,
+    "errors": [],
+    "cost_usd_total": 0.0168324,
+    "cost_usd_per_claim": 0.000673296,
+    "latency_s_mean": 7.181573159996187,
+    "latency_s_p95": 8.255440799985081,
+    "llm_calls_mean": 2,
+    "prompt_tokens": 149596,
+    "completion_tokens": 7119,
+    "tool_calls": {
+      "inspect_lines": 25,
+      "submit_decision": 25,
+      "search_rules": 4
+    },
+    "actual_models": {
+      "gpt-4o-mini-2024-07-18": 50
+    }
+  },
+  "verifier_stats": null,
+  "first_decision_metrics": null,
+  "mismatches": [
+    {
+      "claim_id": "FT-02",
+      "set": "자유서술",
+      "line_no": 4,
+      "item": "기타",
+      "detail": "Allianz Travel 해외 여행자 플랜 (7일)",
+      "pred_category": "보험료",
+      "gold_category": "보험료",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 18000,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 Allianz Travel 해외 여행자 플랜으로 보험료가 아닌 기타로 분류됩니다."
+    },
+    {
+      "claim_id": "FT-03",
+      "set": "자유서술",
+      "line_no": 2,
+      "item": "기타",
+      "detail": "Peach Aviation ICN→KIX 왕복 e-ticket",
+      "pred_category": "항공료",
+      "gold_category": "항공료",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 420000,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 항공사 상품명으로 항공료로 분류됩니다."
+    },
+    {
+      "claim_id": "FT-04",
+      "set": "자유서술",
+      "line_no": 3,
+      "item": "기타",
+      "detail": "Marriott Downtown Chicago 3 nights (Booking.com)",
+      "pred_category": "숙박비",
+      "gold_category": "숙박비",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 516116,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 숙박비로 분류되지만, 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "FT-06",
+      "set": "자유서술",
+      "line_no": 5,
+      "item": "현지교통비",
+      "detail": "Shingyeongju Stn → Gimhae Intl Airport shuttle bus",
+      "pred_category": "현지교통비",
+      "gold_category": "국내교통비",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 112800,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 공항 셔틀버스로 현지교통비로 분류되지만 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "FT-08",
+      "set": "자유서술",
+      "line_no": 4,
+      "item": "기타",
+      "detail": "AXA 해외 체류 상해 플랜",
+      "pred_category": "보험료",
+      "gold_category": "보험료",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 34500,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 AXA 해외 체류 상해 플랜으로 보험료로 분류되지만, 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "FT-10",
+      "set": "자유서술",
+      "line_no": 3,
+      "item": "기타",
+      "detail": "Hilton Garden Inn Mission Valley 4 nights",
+      "pred_category": "숙박비",
+      "gold_category": "숙박비",
+      "pred_code": "D1",
+      "gold_code": "",
+      "pred_allowed": 0,
+      "gold_allowed": 779880,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "승인",
+      "rationale": "내역이 숙박비로 분류되지만, 지원 항목이 아닙니다."
+    },
+    {
+      "claim_id": "FT-18",
+      "set": "자유서술",
+      "line_no": 1,
+      "item": "참가비",
+      "detail": "학회 갈라 디너 티켓",
+      "pred_category": "참가비",
+      "gold_category": "식비",
+      "pred_code": "",
+      "gold_code": "D1",
+      "pred_allowed": 305241,
+      "gold_allowed": 0,
+      "pred_verdict": "승인",
+      "gold_verdict": "정정요청",
+      "rationale": "학회 갈라 디너 티켓은 등록비와 관련된 비용으로 참가비로 분류된다."
+    },
+    {
+      "claim_id": "FT-21",
+      "set": "자유서술",
+      "line_no": 5,
+      "item": "국내교통비",
+      "detail": "서울역 물품 보관함 이용료",
+      "pred_category": "국내교통비",
+      "gold_category": "기타",
+      "pred_code": "D1",
+      "gold_code": "D1",
+      "pred_allowed": 0,
+      "gold_allowed": 0,
+      "pred_verdict": "정정요청",
+      "gold_verdict": "정정요청",
+      "rationale": "물품 보관함 이용료는 국내교통비가 아닌 기타로 분류되어 지원 항목에 해당하지 않습니다."
+    }
+  ]
+}

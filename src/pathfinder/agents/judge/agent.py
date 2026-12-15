@@ -8,6 +8,7 @@
 
 from __future__ import annotations
 
+import os
 from typing import Any
 
 from typing_extensions import Self
@@ -20,8 +21,14 @@ from pathfinder.core.tool import BaseTool
 from pathfinder.domain.models import Claim, LineCalc
 from pathfinder.llm.cache import apply_cache_control_blocks
 from pathfinder.llm.observability import observe
+from pathfinder.tools.blind_classify import add_blind_categories
 
 DEFAULT_MAX_ITERATIONS = 6
+
+
+def blind_enabled() -> bool:
+    """칸 가림 분류 켜기/끄기 (비교 실험용). PF_BLIND=0 이면 끈다."""
+    return os.environ.get("PF_BLIND", "1") != "0"
 
 
 class JudgeAgent(BaseAgent[JudgeState]):
@@ -36,6 +43,8 @@ class JudgeAgent(BaseAgent[JudgeState]):
         self.state = state
         self.tools = tools or judge_tools()
         self.max_iterations = max_iterations
+        if blind_enabled():
+            await add_blind_categories(self.state.claim, self.state.calcs)
         if not self.state.messages:
             self.state.messages = [
                 {"role": "system", "content": build_system_prompt()},

@@ -80,7 +80,7 @@ def render_claim(claim: Claim, calcs: dict[int, LineCalc]) -> str:
         out.append(
             f"#{line.line_no} [칸: {line.item}] {line.detail} | 영수증 {line.receipt_no} | "
             f"결제 {_d(line.pay_date)} {line.currency} {line.amount_foreign:,} | 신청 {line.claimed_krw:,}원 | "
-            f"증빙 {'Y' if line.has_evidence else 'N'}"
+            f"증빙 {'Y' if line.has_evidence else 'N ← 증빙 없음(D3 확인)'}"
         )
         if line.currency == "KRW":
             fx = f"원화 결제 → 계산 {c.correct_krw:,}원"
@@ -119,6 +119,8 @@ def render_claim(claim: Claim, calcs: dict[int, LineCalc]) -> str:
             out.append(f"   비고: {line.note}{flag}")
         if c.transport_hint:
             out.append(f"   교통 키워드 분류: {c.transport_hint}")
+        if c.blind_category:
+            out.append(f"   내역만 본 분류(칸 이름 가림): {c.blind_category} — {c.blind_reason or ''}")
     return "\n".join(out)
 
 
