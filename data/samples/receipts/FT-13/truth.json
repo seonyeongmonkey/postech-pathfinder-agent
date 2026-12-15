@@ -1,0 +1,50 @@
+{
+ "영수증_FT-13_1.jpg": {
+  "line_no": 1,
+  "item": "참가비",
+  "detail": "학회 등록비 (Student)",
+  "pay_date": "2026-09-25",
+  "currency": "KRW",
+  "amount": "100000",
+  "receipt_no": "R010-01",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 100000
+ },
+ "영수증_FT-13_2.jpg": {
+  "line_no": 2,
+  "item": "항공료",
+  "detail": "김포-제주 왕복 항공권",
+  "pay_date": "2026-10-09",
+  "currency": "KRW",
+  "amount": "140000",
+  "receipt_no": "R010-02",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 140000
+ },
+ "영수증_FT-13_3.jpg": {
+  "line_no": 3,
+  "item": "숙박비",
+  "detail": "숙박 3박",
+  "pay_date": "2026-12-07",
+  "currency": "KRW",
+  "amount": "285000",
+  "receipt_no": "R010-03",
+  "check_in": "2026-12-04",
+  "check_out": "2026-12-07",
+  "claimed_krw": 285000
+ },
+ "영수증_FT-13_4.jpg": {
+  "line_no": 4,
+  "item": "보험료",
+  "detail": "제주 렌터카 대여료 (3일)",
+  "pay_date": "2026-12-02",
+  "currency": "KRW",
+  "amount": "8900",
+  "receipt_no": "R010-04",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 8900
+ }
+}

@@ -1,0 +1,74 @@
+{
+ "영수증_PF-025_1.jpg": {
+  "line_no": 1,
+  "item": "참가비",
+  "detail": "학회 등록비 (Student)",
+  "pay_date": "2026-07-21",
+  "currency": "USD",
+  "amount": "180",
+  "receipt_no": "R025-01",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 247037
+ },
+ "영수증_PF-025_2.jpg": {
+  "line_no": 2,
+  "item": "항공료",
+  "detail": "인천-시애틀 왕복 항공권",
+  "pay_date": "2026-07-27",
+  "currency": "KRW",
+  "amount": "1610000",
+  "receipt_no": "R025-02",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 1610000
+ },
+ "영수증_PF-025_3.jpg": {
+  "line_no": 3,
+  "item": "숙박비",
+  "detail": "숙박 4박",
+  "pay_date": "2026-09-20",
+  "currency": "USD",
+  "amount": "540",
+  "receipt_no": "R025-03",
+  "check_in": "2026-09-16",
+  "check_out": "2026-09-20",
+  "claimed_krw": 741604
+ },
+ "영수증_PF-025_4.jpg": {
+  "line_no": 4,
+  "item": "보험료",
+  "detail": "여행자보험",
+  "pay_date": "2026-09-13",
+  "currency": "KRW",
+  "amount": "18000",
+  "receipt_no": "R025-04",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 18000
+ },
+ "영수증_PF-025_5.jpg": {
+  "line_no": 5,
+  "item": "식비",
+  "detail": "현지 식비",
+  "pay_date": "2026-09-17",
+  "currency": "USD",
+  "amount": "31.75",
+  "receipt_no": "R025-05",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 43660
+ },
+ "영수증_PF-025_6.jpg": {
+  "line_no": 6,
+  "item": "식비",
+  "detail": "현지 식비",
+  "pay_date": "2026-09-18",
+  "currency": "USD",
+  "amount": "42.3",
+  "receipt_no": "R025-06",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 58092
+ }
+}

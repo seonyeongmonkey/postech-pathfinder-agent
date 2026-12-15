@@ -96,3 +96,38 @@ def test_real_hwp_form_if_present():
     doc = parse_form(p.name, p.read_bytes())
     assert doc.rows and doc.total_krw == sum(r.amount_krw for r in doc.rows)
     assert doc.header.start is not None and doc.header.domestic is not None
+
+
+# ── 영수증 사진 (LLM 이 옮겨 적은 값 → 코드가 해석·환산) ─────────────────
+from decimal import Decimal  # noqa: E402
+
+from pathfinder.parsers.receipt_images import ReceiptFields, parse_amount, parse_iso, to_line_row  # noqa: E402
+
+
+def _fields(**kw):
+    base = dict(readable=True, merchant="Corner Street Diner", detail="Lunch", pay_date="2026-09-17", currency="USD",
+                amount="$31.75", receipt_no="R025-05", check_in=None, check_out=None, suggested_item="식비", note="")
+    return ReceiptFields(**{**base, **kw})
+
+
+def test_amount_and_date_parsing():
+    assert parse_amount("$1,234.50") == Decimal("1234.50") and parse_amount("¥25,000") == Decimal("25000")
+    assert parse_amount("31,75 €") == Decimal("31.75") and parse_amount("8,900원") == Decimal("8900")
+    assert parse_amount(None) is None and parse_amount("N/A") is None
+    assert parse_iso("2026-09-17") == date(2026, 9, 17) and parse_iso("2026.12.02") == date(2026, 12, 2)
+
+
+def test_receipt_row_converts_with_code_fx():
+    ts = load_testset()
+    line = next(c for c in ts.claims if c.claim_id == "PF-025").lines[4]       # 현지 식비 USD 31.75
+    row, warn = to_line_row(_fields(), "PF-025", 5, ts.fx, "a.jpg")
+    assert not warn
+    assert row["신청 원화금액(원)"] == line.claimed_krw                            # 결제일 환율, 사사오입
+    assert (row["통화"], row["결제일"], row["영수증번호"], row["신청 항목"]) == ("USD", date(2026, 9, 17), "R025-05", "식비")
+
+
+def test_receipt_row_warns_when_unreadable():
+    row, warn = to_line_row(_fields(readable=False, pay_date=None, amount=None), "X", 1, None, "b.jpg")
+    assert row["신청 원화금액(원)"] is None and len(warn) == 3
+    row, warn = to_line_row(_fields(pay_date="2031-01-01"), "X", 1, load_testset().fx, "c.jpg")
+    assert row["신청 원화금액(원)"] is None and any("환율이 없어" in w for w in warn)

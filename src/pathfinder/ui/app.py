@@ -480,15 +480,19 @@ def show_form_doc(doc) -> None:
         st.warning(w)
 
 
+IMG_EXT = (".jpg", ".jpeg", ".png")
+
+
 def report_upload():
     from pathfinder.parsers.forms import parse_form, report_claim_head
     from pathfinder.parsers.receipts import read_upload
 
     a, b = st.columns(2)
     rep = a.file_uploader("활동보고서 (PDF 또는 HWP)", type=["pdf", "hwp"])
-    rec = b.file_uploader("영수증 파일 (xlsx/csv, 정산 신청 탭에 내는 파일)", type=["xlsx", "csv"])
-    st.caption("예시: data/samples/docs/활동보고서_PF-025.pdf + data/samples/uploads/영수증만_PF-025.csv, "
-               "합계가 다른 예: 활동보고서_PF-016_합계다름.pdf + 정산_PF-016_*.xlsx")
+    recs = b.file_uploader("영수증 (사진 JPG·PNG 여러 장, 또는 xlsx/csv)", type=["jpg", "jpeg", "png", "xlsx", "csv"],
+                           accept_multiple_files=True)
+    st.caption("예시: data/samples/docs/활동보고서_PF-025.pdf + data/samples/receipts/PF-025/ 의 영수증 사진 6장. "
+               "합계가 다른 예: 활동보고서_PF-016_합계다름.pdf + receipts/PF-016/ 사진")
     if rep is None:
         return None
     try:
@@ -498,18 +502,34 @@ def report_upload():
         st.error(f"보고서를 읽지 못했습니다: {e}")
         return None
     show_form_doc(doc)
-    if rec is None:
-        st.info("영수증 파일도 올려 주세요. 판정은 영수증 행(결제일·통화·금액)으로 합니다.")
+    if not recs:
+        st.info("영수증도 올려 주세요. 판정은 영수증(결제일·통화·금액)으로 합니다.")
         return None
-    claim_rows, rows = read_upload(rec.name, rec.getvalue())
-    cid = (claim_rows[0].get("신청ID") if claim_rows else None) or (rows[0].get("신청ID") if rows else None) \
-        or Path(rep.name).stem[:20]
-    head = report_claim_head(doc, str(cid))
+    sheets = [f for f in recs if Path(f.name).suffix.lower() not in IMG_EXT]
+    images = [f for f in recs if Path(f.name).suffix.lower() in IMG_EXT]
+    claim_rows, rows = read_upload(sheets[0].name, sheets[0].getvalue()) if sheets else ([], [])
+    cid = str((claim_rows[0].get("신청ID") if claim_rows else None) or (rows[0].get("신청ID") if rows else None)
+              or Path(rep.name).stem.split("_")[-1][:20])
+    if images:
+        key = (cid, tuple((f.name, f.size) for f in images))
+        cache = st.session_state.setdefault("receipt_cache", {})
+        if key not in cache:
+            with st.spinner(f"영수증 사진 {len(images)}장을 읽고 있습니다 (사진당 몇 초, 병렬)…"):
+                cache[key] = svc.read_receipt_images([(f.name, f.getvalue()) for f in images], cid)
+        img_rows, warns = cache[key]
+        start = len(rows)
+        for i, r in enumerate(img_rows, 1):
+            rows.append({**r, "항목번호": start + i})
+        st.markdown(f"**영수증 사진에서 읽은 값** ({len(img_rows)}장) · 원화는 결제일 환율로 코드가 계산했습니다. "
+                    "'신청 항목' 칸은 사진에서 추정한 것이라, 학생이 POVIS에서 고른 칸으로 고쳐 주세요.")
+        for w in warns:
+            st.warning(w)
+    head = report_claim_head(doc, cid)
     if claim_rows:  # 영수증 파일에 신청건 정보가 있으면 보고서에 없는 칸(일정 변경, 사유서)을 채운다
         for k, v in claim_rows[0].items():
             if head.get(k) in (None, "") or k in ("일정 변경", "사유서 첨부", "출발일", "복귀일"):
                 head[k] = v
-    rows = [r for r in rows if str(r.get("신청ID") or cid) == str(cid)] or rows
+    rows = [r for r in rows if str(r.get("신청ID") or cid) == cid] or rows
     st.caption("출발일·복귀일은 보고서 양식에 칸이 없어, 영수증 파일에 없으면 학회 기간으로 채웠습니다.")
     return head, rows, doc.total_krw
 

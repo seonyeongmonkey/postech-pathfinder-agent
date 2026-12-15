@@ -2,7 +2,7 @@
 gatherUsageStats = false
 
 [server]
-maxUploadSize = 20
+maxUploadSize = 200   # MB. 사진이 들어간 활동보고서 HWP·PDF 대비
 
 [theme]
 primaryColor = "#b4141f"

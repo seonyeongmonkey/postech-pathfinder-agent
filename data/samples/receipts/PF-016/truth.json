@@ -1,0 +1,62 @@
+{
+ "영수증_PF-016_1.jpg": {
+  "line_no": 1,
+  "item": "참가비",
+  "detail": "학회 등록비 (Student)",
+  "pay_date": "2026-10-05",
+  "currency": "USD",
+  "amount": "350",
+  "receipt_no": "R016-01",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 474901
+ },
+ "영수증_PF-016_2.jpg": {
+  "line_no": 2,
+  "item": "항공료",
+  "detail": "인천-보스턴 왕복 항공권",
+  "pay_date": "2026-09-17",
+  "currency": "KRW",
+  "amount": "1350000",
+  "receipt_no": "R016-02",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 1350000
+ },
+ "영수증_PF-016_3.jpg": {
+  "line_no": 3,
+  "item": "숙박비",
+  "detail": "숙박 6박",
+  "pay_date": "2026-11-17",
+  "currency": "USD",
+  "amount": "720",
+  "receipt_no": "R016-03",
+  "check_in": "2026-11-11",
+  "check_out": "2026-11-17",
+  "claimed_krw": 973454
+ },
+ "영수증_PF-016_4.jpg": {
+  "line_no": 4,
+  "item": "보험료",
+  "detail": "여행자보험",
+  "pay_date": "2026-11-08",
+  "currency": "KRW",
+  "amount": "23500",
+  "receipt_no": "R016-04",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 23500
+ },
+ "영수증_PF-016_5.jpg": {
+  "line_no": 5,
+  "item": "국내교통비",
+  "detail": "포항-인천공항 리무진 버스 왕복",
+  "pay_date": "2026-11-05",
+  "currency": "KRW",
+  "amount": "62000",
+  "receipt_no": "R016-05",
+  "check_in": null,
+  "check_out": null,
+  "claimed_krw": 62000
+ }
+}

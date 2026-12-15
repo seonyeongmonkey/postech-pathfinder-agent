@@ -55,6 +55,22 @@ def start_claim(claim: Claim, db: str | Path | None = None, previous_run_id: str
     return _run(go())
 
 
+def read_receipt_images(files: list[tuple[str, bytes]], claim_id: str) -> tuple[list[dict], list[str]]:
+    """영수증 사진 → 신청항목 행. LLM 이 글자를 옮겨 적고, 원화 환산은 코드(결제일 환율)가 한다."""
+    from pathfinder.parsers.receipt_images import read_receipts, to_line_row
+
+    got = _run(read_receipts(files))
+    rows, warns = [], []
+    for i, ((name, _), g) in enumerate(zip(files, got), 1):
+        if isinstance(g, Exception):
+            warns.append(f"{name}: 읽지 못했습니다 ({type(g).__name__}).")
+            continue
+        row, w = to_line_row(g, claim_id, i, testset().fx, name)
+        rows.append(row)
+        warns += w
+    return rows, warns
+
+
 def start_plan(plan: Plan, db: str | Path | None = None) -> str:
     async def go():
         o = await PlanOrchestrator.setup(plan=plan, store=store(db))
