@@ -77,6 +77,8 @@ def go(page: str, run_id: str | None = None) -> None:
 # ── 사이드바 ──────────────────────────────────────────────
 if "goto" in st.session_state:
     st.session_state["page"] = st.session_state.pop("goto")
+elif "page" not in st.session_state and st.query_params.get("page") in PAGES:
+    st.session_state["page"] = st.query_params["page"]   # 주소로 바로 열기: ?page=품질 지표
 
 runs = svc.list_runs()
 waiting_n = sum(1 for r in runs if r.waiting in ("담당자 검토", "계획서 심사", "메일 승인"))
@@ -728,6 +730,102 @@ def page_metrics() -> None:
                      .rename(columns={"reviewed_at": "시각", "claim_id": "신청ID", "action": "결정",
                                       "staff_verdict": "담당자 판정", "staff_agreed": "초안과 일치", "comment": "메모"}),
                      hide_index=True, width="stretch")
+
+    st.divider()
+    quality_section()
+
+
+def _pchart_view(pc) -> None:
+    import altair as alt
+
+    df = pd.DataFrame([{"주": p.label, "정정 발생률": round(p.p, 3), "UCL": round(p.ucl, 3), "LCL": round(p.lcl, 3),
+                        "신청": p.n, "정정": p.defective, "구간": p.phase, "신호": p.signal or "없음"} for p in pc.points])
+    x = alt.X("주:N", sort=None, axis=alt.Axis(labelAngle=-45, title=None))
+    tip = ["주", "구간", "신청", "정정", alt.Tooltip("정정 발생률:Q", format=".0%"),
+           alt.Tooltip("UCL:Q", format=".2f"), alt.Tooltip("LCL:Q", format=".2f"), "신호"]
+    color = alt.Color("구간:N", scale=alt.Scale(domain=["기준", "이후"], range=["#666666", "#257de0"]),
+                      legend=alt.Legend(orient="top", title=None))
+    line = alt.Chart(df).mark_line(strokeWidth=2, point=alt.OverlayMarkDef(size=60)).encode(
+        x=x, y=alt.Y("정정 발생률:Q", scale=alt.Scale(domain=[0, 1]), axis=alt.Axis(format="%", title="정정 발생률")), color=color, tooltip=tip)
+    lim = [alt.Chart(df).mark_line(interpolate="step-after", strokeDash=[5, 4], strokeWidth=1, color="#f47230")
+           .encode(x=x, y=alt.Y(f"{c}:Q", title=None)) for c in ("UCL", "LCL")]
+    center = alt.Chart(pd.DataFrame({"y": [pc.pbar]})).mark_rule(color="#b8b8b8", strokeDash=[2, 3]).encode(y=alt.Y("y:Q", title=None))
+    sig = alt.Chart(df[df["신호"] != "없음"]).mark_point(shape="diamond", size=170, filled=True, color="#ec4647",
+                                                       stroke="white", strokeWidth=2).encode(x=x, y=alt.Y("정정 발생률:Q", title=None), tooltip=tip)
+    st.altair_chart(alt.layer(center, *lim, line, sig).properties(height=300), width="stretch")
+    st.caption(f"중심선 {pc.pbar:.0%} (기준 {pc.n_base}주 평균), 주황 점선은 3시그마 관리 한계(주별 건수에 따라 달라짐), "
+               "빨간 마름모는 이상 신호입니다.")
+
+
+def _pareto_view(rows: list[dict], title: str) -> None:
+    import altair as alt
+
+    st.markdown(f"**{title}**")
+    if not rows:
+        st.caption("아직 결함이 없습니다.")
+        return
+    df = pd.DataFrame([{"결함": r["name"], "건수": r["count"], "비율": r["share"], "누적": r["cum"],
+                        "표시": f"{r['count']}건 · 누적 {r['cum']:.0%}"} for r in rows])
+    base = alt.Chart(df).encode(y=alt.Y("결함:N", sort=None, title=None), x=alt.X("건수:Q", title=None, axis=None, scale=alt.Scale(domainMax=max(df["건수"]) * 1.35)))
+    tip = ["결함", "건수", alt.Tooltip("비율:Q", format=".0%"), alt.Tooltip("누적:Q", format=".0%")]
+    bars = base.mark_bar(color="#257de0", cornerRadiusEnd=4, size=18).encode(tooltip=tip)
+    text = base.mark_text(align="left", dx=6, color="#191919").encode(text="표시:N")
+    st.altair_chart((bars + text).properties(height=34 * len(df) + 30), width="stretch")
+
+
+def quality_section() -> None:
+    """품질 관리: 결함이 어디서 생기는지(파레토)와 정정 발생률이 관리 상태인지(p-chart)를 보고 개선 조치로 잇는다."""
+    from pathfinder.ui import quality as q
+
+    st.subheader("품질 관리")
+    src = st.radio("자료", ["운영 시뮬레이션 (24주)", "이 화면에서 처리한 건"], horizontal=True, key="q-src",
+                   help="시뮬레이션은 합성 테스트셋에서 주마다 신청을 뽑고, 13주차부터 학생 사전 점검을 도입했다고 가정합니다.")
+    if src.startswith("운영"):
+        c = st.columns(3)
+        adoption = c[0].slider("사전 점검 사용률 (가정)", 0.0, 1.0, 0.6, 0.1)
+        fix = c[1].slider("지적받은 결함을 고치는 비율 (가정)", 0.0, 1.0, 0.8, 0.1)
+        n_week = c[2].slider("주당 신청 건수 (가정)", 10, 60, 20, 5)
+        pts, before, after = q.simulate_operation(svc.sim_claims(), n_per_week=n_week, adoption=adoption, fix=fix)
+        st.warning("시뮬레이션입니다. 결함 분포는 합성 테스트셋의 설계값이고 사용률과 수정률은 가정입니다. "
+                   "실제 운영에서는 같은 화면이 처리 기록으로 그려집니다.", icon="⚠️")
+    else:
+        pts, before, after = q.weekly_points(svc.quality_records()), svc.metrics()["defects"], {}
+    if not pts:
+        st.caption("처리 완료된 신청이 아직 없습니다. '정산 접수'에서 신청을 넣고 담당자 확정까지 마치면 여기에 쌓입니다.")
+        return
+    pc = q.p_chart(pts)
+    base_pts = [p for p in pc.points if p.phase == "기준"]
+    post = [p for p in pc.points if p.phase == "이후"]
+    m = st.columns(4)
+    m[0].metric("정정 발생률 (기준 구간)", f"{pc.pbar:.0%}", help="정정이 발생한 신청 / 전체 신청. 1 − 1차 통과율")
+    m[1].metric("1차 통과율 (기준 구간)", f"{1 - pc.pbar:.0%}")
+    if post and sum(p.n for p in post):
+        p_after = sum(p.defective for p in post) / sum(p.n for p in post)
+        m[2].metric("정정 발생률 (도입 후)", f"{p_after:.0%}", delta=f"{(p_after - pc.pbar) * 100:+.0f}%p", delta_color="inverse")
+    m[3].metric("이상 신호", f"{len(pc.signals)}주", help="한계 밖의 점, 또는 중심선 한쪽으로 8주 연속")
+    st.markdown("**정정 발생률 p-chart (주별)**")
+    if len(base_pts) < 8:
+        st.caption(f"기준 구간이 {len(base_pts)}주뿐이라 관리 한계는 참고용입니다. 보통 20주 이상으로 한계를 정합니다.")
+    _pchart_view(pc)
+    if pc.signals:
+        with st.expander(f"이상 신호 {len(pc.signals)}주 보기", expanded=False):
+            st.dataframe(pd.DataFrame([{"주": p.label, "신청": p.n, "정정": p.defective, "발생률": f"{p.p:.0%}",
+                                        "신호": p.signal} for p in pc.signals]), hide_index=True, width="stretch")
+    rows = q.pareto(before)
+    left, right = st.columns(2)
+    with left:
+        _pareto_view(rows, "결함 파레토" + (" (도입 전)" if after else ""))
+    with right:
+        if after:
+            _pareto_view(q.pareto(after), "결함 파레토 (도입 후)")
+    st.markdown("**중점 관리 결함과 예방 조치**")
+    st.caption("누적 80%에 드는 결함입니다. 검사에서 걸러 내는 데 그치지 않고, 결함이 생기는 자리(양식, 안내, 입력 화면)를 고칩니다.")
+    for r in q.vital_few(rows):
+        cause, action = q.ACTIONS.get(r["code"], ("", ""))
+        with st.container(border=True):
+            st.markdown(f"**{r['name']}** · {r['count']}건 ({r['share']:.0%})")
+            st.markdown(f"<span class='small'>원인</span> {cause}  \n<span class='small'>조치</span> {action}",
+                        unsafe_allow_html=True)
 
 
 {"대기열": page_queue, "정산 접수": page_claim_intake, "계획서 접수": page_plan_intake,

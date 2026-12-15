@@ -190,6 +190,21 @@ def metrics(db: str | Path | None = None) -> dict:
     }
 
 
+def quality_records(db: str | Path | None = None) -> list[tuple[str, bool]]:
+    """품질 관리 화면: 처리 완료된 첫 제출 건의 (접수 시각, 정정 발생 여부)."""
+    out = []
+    for r in list_runs(db):
+        if r.kind == "정산" and r.waiting == "완료" and r.state.get("final") and not r.state.get("previous_run_id"):
+            out.append((r.started_at, r.state["final"]["verdict"] != "승인"))
+    return out
+
+
+def sim_claims() -> list[tuple[str, list[str]]]:
+    """운영 시뮬레이션의 모집단: 합성 테스트셋 100건의 (정답 판정, 결함 코드)."""
+    ts = testset()
+    return [(g.verdict, sorted(g.defect_set | ({"D6"} if g.d6 else set()))) for g in ts.gold_claims.values()]
+
+
 def reset(db: str | Path | None = None) -> None:
     """화면 데모 기록을 비운다(파일은 열린 연결이 있을 수 있어 지우지 않고 행만 지운다)."""
     st = store(db)
