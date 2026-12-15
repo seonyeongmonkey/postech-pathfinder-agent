@@ -10,3 +10,7 @@ workspace/
 
 # 강의 코드 원본 (유료 강의 자료, 커밋하지 않음)
 reference/
+
+# 실제 서류(개인정보) 커밋 금지
+data/forms/*.hwp
+data/forms/*.pdf
