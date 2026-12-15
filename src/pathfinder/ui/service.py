@@ -43,10 +43,13 @@ def _run(coro):
 
 
 # ── 시작 ─────────────────────────────────────────────────
-def start_claim(claim: Claim, db: str | Path | None = None, previous_run_id: str | None = None) -> str:
+def start_claim(claim: Claim, db: str | Path | None = None, previous_run_id: str | None = None,
+                report_total: int | None = None) -> str:
+    """report_total: 활동보고서(PDF/HWP) 소요비용 표 합계. 영수증 합계와 다르면 접수 단계에서 학생에게 묻는다."""
     async def go():
         o = await SettlementOrchestrator.setup(claim=claim, fx=testset().fx, store=store(db),
-                                               student_key=STUDENT_KEY, previous_run_id=previous_run_id)
+                                               student_key=STUDENT_KEY, previous_run_id=previous_run_id,
+                                               report_total=report_total)
         await o.run()
         return o.state.run_id
     return _run(go())

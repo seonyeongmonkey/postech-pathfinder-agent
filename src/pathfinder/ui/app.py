@@ -467,13 +467,65 @@ def example_claims() -> dict[str, tuple[str, dict, list[dict]]]:
     return out
 
 
+def show_form_doc(doc) -> None:
+    """파서가 읽은 표지와 표를 그대로 보여 준다 (담당자가 아래 칸에서 고칠 수 있음)."""
+    h = doc.header
+    st.markdown(f"**읽은 내용** · {'국내' if h.domestic else '국외' if h.domestic is False else '활동구분 미확인'} · "
+                f"{h.title or '행사명 미확인'} · {h.start or '?'} ~ {h.end or '?'} · {h.country or '?'} {h.city or ''}")
+    if doc.rows:
+        st.dataframe(pd.DataFrame([{"칸": r.label, "산출내역": r.detail, "금액(원)": r.amount_krw} for r in doc.rows]),
+                     hide_index=True, width="stretch")
+    st.caption(f"표 합계 {won(doc.total_krw)}")
+    for w in doc.warnings:
+        st.warning(w)
+
+
+def report_upload():
+    from pathfinder.parsers.forms import parse_form, report_claim_head
+    from pathfinder.parsers.receipts import read_upload
+
+    a, b = st.columns(2)
+    rep = a.file_uploader("활동보고서 (PDF 또는 HWP)", type=["pdf", "hwp"])
+    rec = b.file_uploader("영수증 파일 (xlsx/csv, 정산 신청 탭에 내는 파일)", type=["xlsx", "csv"])
+    st.caption("예시: data/samples/docs/활동보고서_PF-025.pdf + data/samples/uploads/영수증만_PF-025.csv, "
+               "합계가 다른 예: 활동보고서_PF-016_합계다름.pdf + 정산_PF-016_*.xlsx")
+    if rep is None:
+        return None
+    try:
+        with st.spinner("보고서를 읽고 있습니다…"):
+            doc = parse_form(rep.name, rep.getvalue(), "report")
+    except Exception as e:  # noqa: BLE001
+        st.error(f"보고서를 읽지 못했습니다: {e}")
+        return None
+    show_form_doc(doc)
+    if rec is None:
+        st.info("영수증 파일도 올려 주세요. 판정은 영수증 행(결제일·통화·금액)으로 합니다.")
+        return None
+    claim_rows, rows = read_upload(rec.name, rec.getvalue())
+    cid = (claim_rows[0].get("신청ID") if claim_rows else None) or (rows[0].get("신청ID") if rows else None) \
+        or Path(rep.name).stem[:20]
+    head = report_claim_head(doc, str(cid))
+    if claim_rows:  # 영수증 파일에 신청건 정보가 있으면 보고서에 없는 칸(일정 변경, 사유서)을 채운다
+        for k, v in claim_rows[0].items():
+            if head.get(k) in (None, "") or k in ("일정 변경", "사유서 첨부", "출발일", "복귀일"):
+                head[k] = v
+    rows = [r for r in rows if str(r.get("신청ID") or cid) == str(cid)] or rows
+    st.caption("출발일·복귀일은 보고서 양식에 칸이 없어, 영수증 파일에 없으면 학회 기간으로 채웠습니다.")
+    return head, rows, doc.total_krw
+
+
 def page_claim_intake() -> None:
     st.subheader("정산 접수")
     st.caption("보고서 소요비용 표와 영수증 파일이 들어온 상황입니다. 예시를 고르거나 파일을 올린 뒤, 내역을 직접 고쳐 볼 수 있습니다.")
     ex = example_claims()
-    src = st.radio("가져오기", ["예시 신청건", "파일 올리기 (xlsx/csv)"], horizontal=True)
-    head, rows = None, None
-    if src == "예시 신청건":
+    src = st.radio("가져오기", ["예시 신청건", "보고서 PDF·HWP + 영수증 파일", "파일 올리기 (xlsx/csv)"], horizontal=True)
+    head, rows, report_total = None, None, None
+    if src == "보고서 PDF·HWP + 영수증 파일":
+        got = report_upload()
+        if got is None:
+            return
+        head, rows, report_total = got
+    elif src == "예시 신청건":
         keys = list(ex)
         default = keys.index("FT-13") if "FT-13" in keys else 0
         cid = st.selectbox("신청건", keys, index=default, format_func=lambda k: ex[k][0])
@@ -534,7 +586,7 @@ def page_claim_intake() -> None:
             return
         with st.spinner("에이전트가 점검하고 있습니다: 접수 확인 → 계산 → 판정 → 검증 (10~20초)…"):
             try:
-                rid = svc.start_claim(claim)
+                rid = svc.start_claim(claim, report_total=report_total)
             except Exception as e:  # noqa: BLE001
                 st.error(f"점검하지 못했습니다: {e}")
                 return
@@ -545,19 +597,36 @@ def page_claim_intake() -> None:
 def page_plan_intake() -> None:
     st.subheader("계획서 접수")
     st.caption("활동계획서가 들어온 상황입니다. 에이전트가 학회를 조회하고(목록에 없으면 웹 검색) 담당자용 요약을 만듭니다. 승인은 담당자가 합니다.")
-    src = st.radio("가져오기", ["예시 계획서", "YAML 올리기"], horizontal=True)
+    src = st.radio("가져오기", ["예시 계획서", "계획서 PDF·HWP 올리기", "YAML 올리기"], horizontal=True)
     if src == "예시 계획서":
         plans = load_plans()
         pid = st.selectbox("계획서", list(plans), format_func=lambda k: f"{k} · {plans[k].department} · {plans[k].conference_name}")
-        plan = plans[pid]
+        d = plans[pid].model_dump()
+    elif src == "계획서 PDF·HWP 올리기":
+        from pathfinder.parsers.forms import parse_form, plan_dict
+        up = st.file_uploader("활동계획서 (PDF 또는 HWP)", type=["pdf", "hwp"])
+        st.caption("예시: data/samples/docs/활동계획서_PL-015.pdf 등")
+        if up is None:
+            return
+        try:
+            with st.spinner("계획서를 읽고 있습니다…"):
+                doc = parse_form(up.name, up.getvalue(), "plan")
+        except Exception as e:  # noqa: BLE001
+            st.error(f"계획서를 읽지 못했습니다: {e}")
+            return
+        show_form_doc(doc)
+        d = plan_dict(doc, Path(up.name).stem.split("_")[-1][:20])
+        d["return_"] = d.pop("return")
+        for k in ("event_start", "event_end", "depart", "return_"):
+            d[k] = d[k] or date.today()
+        st.caption("읽지 못한 칸은 아래에서 채워 주세요.")
     else:
         up = st.file_uploader("data/samples/plans.yaml 과 같은 형식", type=["yaml", "yml"])
         if up is None:
             return
         plans = plans_from_yaml_text(up.getvalue().decode("utf-8"))
-        plan = plans[st.selectbox("계획서", list(plans))]
+        d = plans[st.selectbox("계획서", list(plans))].model_dump()
     with st.form("plan-form"):
-        d = plan.model_dump()
         a, b, c3 = st.columns(3)
         d["plan_id"] = a.text_input("계획서ID", d["plan_id"])
         d["student_name"] = b.text_input("학생", d["student_name"])
@@ -574,7 +643,8 @@ def page_plan_intake() -> None:
         d["title"] = st.text_input("활동명", d["title"])
         d["purpose"] = st.text_area("목적", d["purpose"], height=80)
         st.markdown("**7. 소요예산**")
-        bd = st.data_editor(pd.DataFrame([{k: r[k] for k in ("item", "detail", "amount_krw")} for r in d["budget"]])
+        bd = st.data_editor(pd.DataFrame([{k: r[k] for k in ("item", "detail", "amount_krw")} for r in d["budget"]],
+                                         columns=["item", "detail", "amount_krw"])
                             .rename(columns={"item": "칸", "detail": "내역", "amount_krw": "금액(원)"}),
                             num_rows="dynamic", hide_index=True, width="stretch",
                             column_config={"칸": st.column_config.SelectboxColumn(
