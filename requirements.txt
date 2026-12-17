@@ -1,0 +1,18 @@
+# Streamlit Community Cloud 배포용 (담당자 화면 src/pathfinder/ui/app.py).
+# 버전 기준은 pyproject.toml 과 같다. 로컬 개발은 pip install -e ".[dev,docs,report,web,app]" 를 쓴다.
+pydantic>=2.6
+pyyaml>=6
+python-dotenv>=1.0
+openpyxl>=3.1
+litellm>=1.81,<1.100
+langfuse>=3
+streamlit
+pandas
+altair
+matplotlib
+pdfplumber
+pyhwp
+lxml
+fpdf2
+pillow
+ddgs
